@@ -1,0 +1,33 @@
+name: Authorized source acquisition
+on:
+  push:
+    paths: ['scripts/acquire.py', 'tests/test_acquire.py', '.github/workflows/acquire-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acquisition:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test cache and rejected downloads
+        run: python3 -m unittest discover -s tests -p test_acquire.py -v
+      - name: Verify pinned public test source and cache reuse
+        shell: bash
+        run: |
+          set -euo pipefail
+          filename=Bill_Nye_visits_Goddard_Space_Flight_Center.webm
+          hash=$(printf '%s' "$filename" | md5sum | cut -d' ' -f1)
+          url="https://upload.wikimedia.org/wikipedia/commons/${hash:0:1}/${hash:0:2}/$filename"
+          for round in first second; do
+            python3 scripts/acquire.py --url "$url" --rights 'NASA public-domain-labelled integration fixture; no automatic publication' --sha256 1204061625d18b212b8ca1ae0e6310112fef19b68c7a4177d0480f967a974172 --cache "$RUNNER_TEMP/english-fixture" --max-bytes 10000000 > "$round.json"
+            cat "$round.json"
+          done
+          python3 - <<'PY'
+          import json
+          a,b=[json.load(open(x+".json")) for x in ("first","second")]
+          assert not a["cache_hit"] and b["cache_hit"]
+          assert a["path"]==b["path"] and a["size"]==5659441
+          print("Real authorized fixture, SHA256, persistent-path cache reuse: PASS")
+          PY
