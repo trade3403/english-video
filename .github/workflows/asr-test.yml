@@ -9,17 +9,14 @@ jobs:
   asr:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
-    env:
-      HF_HOME: ${{ runner.temp }}/english-model-cache
-      PIP_CACHE_DIR: ${{ runner.temp }}/english-pip-cache
     steps:
       - uses: actions/checkout@v4
       - name: Restore model and pip caches
         uses: actions/cache@v4
         with:
           path: |
-            ${{ env.HF_HOME }}
-            ${{ env.PIP_CACHE_DIR }}
+            ~/.cache/huggingface
+            ~/.cache/pip
           key: english-asr-v1-${{ runner.os }}-${{ runner.arch }}-base-en-${{ hashFiles('requirements-asr.txt') }}
       - name: Install integration dependencies
         run: |
