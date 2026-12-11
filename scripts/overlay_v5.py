@@ -44,7 +44,9 @@ def fit(text):
 
 def render(source, teaching, output, duration, hard_subtitles):
     d=json.loads(Path(teaching).read_text())
-    assert hashlib.sha256(Path(source).read_bytes()).hexdigest()==d["source_sha256"]
+    with Path(source).open("rb") as f:
+        if hashlib.file_digest(f,"sha256").hexdigest()!=d["source_sha256"]:
+            raise ValueError("source hash mismatch")
     output=Path(output); output.mkdir(parents=True,exist_ok=True)
     events=[]; reports=[]
     def event(a,b,tags,s):

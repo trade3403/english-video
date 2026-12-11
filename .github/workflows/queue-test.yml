@@ -2,7 +2,7 @@ name: Subtitle queue tests
 on:
   push:
     paths:
-      - 'scripts/queue.py'
+      - 'scripts/subtitle_queue.py'
       - '.github/workflows/queue-test.yml'
   workflow_dispatch:
 permissions:
@@ -18,7 +18,7 @@ jobs:
           python3 - <<'PY'
           import importlib.util, tempfile, json
           from pathlib import Path
-          spec=importlib.util.spec_from_file_location("subtitle_queue","scripts/queue.py")
+          spec=importlib.util.spec_from_file_location("subtitle_queue","scripts/subtitle_queue.py")
           q=importlib.util.module_from_spec(spec)
           spec.loader.exec_module(q)
           data=q.read(Path("translated/nasa-demo.json"))

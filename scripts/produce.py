@@ -1,7 +1,6 @@
 """Local production CLI. Media stays outside Git; subtitles can be synced separately."""
 import argparse
 import hashlib
-import importlib.util
 import json
 import subprocess
 from pathlib import Path
@@ -9,9 +8,7 @@ import shutil
 import math
 import overlay_v5
 
-spec=importlib.util.spec_from_file_location("subtitle_queue",Path(__file__).with_name("queue.py"))
-queue=importlib.util.module_from_spec(spec)
-spec.loader.exec_module(queue)
+import subtitle_queue as queue
 
 def sha(path):
     with path.open("rb") as f:
