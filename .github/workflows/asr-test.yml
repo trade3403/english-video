@@ -1,0 +1,70 @@
+name: ASR to translation queue integration
+on:
+  push:
+    paths: ['scripts/start_job.py', 'scripts/produce.py', 'scripts/acquire.py', 'scripts/subtitle_queue.py', 'requirements-asr.txt', '.github/workflows/asr-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  asr:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      HF_HOME: ${{ runner.temp }}/english-model-cache
+      PIP_CACHE_DIR: ${{ runner.temp }}/english-pip-cache
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore model and pip caches
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ env.HF_HOME }}
+            ${{ env.PIP_CACHE_DIR }}
+          key: english-asr-v1-${{ runner.os }}-${{ runner.arch }}-base-en-${{ hashFiles('requirements-asr.txt') }}
+      - name: Install integration dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          python3 -m venv .venv
+          .venv/bin/pip install --disable-pip-version-check -r requirements-asr.txt
+          .venv/bin/pip check
+      - name: Download, transcribe and prepare translation tasks
+        shell: bash
+        run: |
+          set -euo pipefail
+          url=https://upload.wikimedia.org/wikipedia/commons/d/dc/Bill_Nye_visits_Goddard_Space_Flight_Center.webm
+          for round in first second; do
+            .venv/bin/python scripts/start_job.py --url "$url" --rights 'NASA public-domain-labelled integration fixture; review before publication' --sha256 1204061625d18b212b8ca1ae0e6310112fef19b68c7a4177d0480f967a974172 --cache "$RUNNER_TEMP/english-asr-work" --jobs "$RUNNER_TEMP/english-asr-jobs" --caption-mode hard > "$round.json"
+            cat "$round.json"
+          done
+          .venv/bin/python - <<'PY'
+          import json, sys, shutil
+          from pathlib import Path
+          sys.path.insert(0,"scripts")
+          import subtitle_queue as q
+          a,b=[json.load(open(x+".json")) for x in ("first","second")]
+          assert a["job_id"]==b["job_id"]
+          assert not a["source_cache_hit"] and not a["transcript_cache_hit"]
+          assert b["source_cache_hit"] and b["transcript_cache_hit"]
+          assert 5<=a["segments"]<=100 and a["chunks"]>=1
+          root=Path(a["job_path"])
+          m,s,_=q.inspect(root)
+          assert all(x["status"]=="pending" for x in s)
+          try: q.merge(root,root/"should-not-exist.json")
+          except ValueError: pass
+          else: raise AssertionError("Incomplete merge accepted")
+          out=Path("translation-task")
+          out.mkdir()
+          for name in ("job.json","manifest.json"):
+              shutil.copyfile(root/name,out/name)
+          shutil.copytree(root/"pending",out/"pending")
+          print("ASR -> timestamped segments -> translation queue -> resume: PASS")
+          # Only this bounded test fixture's first chunk, never an entire production transcript.
+          print((out/"pending"/(m["chunks"][0]["id"]+".json")).read_text())
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: translation-task-fixture
+          path: translation-task/
+          retention-days: 1
+          if-no-files-found: error
