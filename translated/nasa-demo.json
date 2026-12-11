@@ -1,0 +1,151 @@
+{
+  "source_sha256": "1204061625d18b212b8ca1ae0e6310112fef19b68c7a4177d0480f967a974172",
+  "source_run": 48703055652,
+  "review_status": "draft_asr_not_audio_reviewed",
+  "segments": [
+    {
+      "id": 1,
+      "start": 0.4,
+      "end": 3.6,
+      "english": "Hi Bill and I here, Executive Director of the Planetary Society.",
+      "chinese": "大家好，我是比尔·奈，行星学会执行主任。",
+      "vocabulary": "executive director /ɪɡˈzekjətɪv dəˈrektər/ 执行主任",
+      "grammar": "同位语补充说明身份；姓名疑似识别错误。"
+    },
+    {
+      "id": 2,
+      "start": 3.6,
+      "end": 5.8,
+      "english": "This is the James Webb Space Telescope.",
+      "chinese": "这是詹姆斯·韦布空间望远镜。",
+      "vocabulary": "telescope /ˈtelɪskoʊp/ n. 望远镜",
+      "grammar": "This is ... 用于介绍事物。"
+    },
+    {
+      "id": 3,
+      "start": 5.8,
+      "end": 9.1,
+      "english": "Actually, it's a model of the James Webb Space Telescope.",
+      "chinese": "实际上，这是韦布空间望远镜的模型。",
+      "vocabulary": "actually /ˈæktʃuəli/ adv. 实际上",
+      "grammar": "a model of ... ……的模型。"
+    },
+    {
+      "id": 4,
+      "start": 9.1,
+      "end": 14.9,
+      "english": "It's 20 times this big, and it will cool one of its detectors to six kelvins.",
+      "chinese": "实物有这个模型的20倍大，并会将一个探测器冷却至6开尔文。",
+      "vocabulary": "detector /dɪˈtektər/ n. 探测器",
+      "grammar": "倍数 + this big；cool A to B。"
+    },
+    {
+      "id": 5,
+      "start": 14.9,
+      "end": 21.7,
+      "english": "All you got to do is keep these solid, brilliant mirrors fantastically cold.",
+      "chinese": "你要做的就是让这些坚固、明亮的反射镜保持极低温。",
+      "vocabulary": "mirror /ˈmɪrər/ n. 反射镜",
+      "grammar": "keep + 宾语 + 形容词；口语省略。"
+    },
+    {
+      "id": 6,
+      "start": 21.7,
+      "end": 26.7,
+      "english": "So if you get enough mirrors in space, you can look into the past.",
+      "chinese": "所以，如果在太空中布置足够多的反射镜，就能观察过去。",
+      "vocabulary": "past /pæst/ n. 过去",
+      "grammar": "if 引导条件状语从句。"
+    },
+    {
+      "id": 7,
+      "start": 26.7,
+      "end": 29.8,
+      "english": "You can look at light that came from the Big Bang.",
+      "chinese": "你可以观察来自宇宙大爆炸的光。",
+      "vocabulary": "Big Bang /ˌbɪɡ ˈbæŋ/ 宇宙大爆炸",
+      "grammar": "that 引导定语从句，修饰 light。"
+    },
+    {
+      "id": 8,
+      "start": 29.8,
+      "end": 32.4,
+      "english": "And I say, light, it's really going to be heat.",
+      "chinese": "我说的是光，但其实将是热辐射。",
+      "vocabulary": "heat /hiːt/ n. 热",
+      "grammar": "be going to 表示将来。"
+    },
+    {
+      "id": 9,
+      "start": 32.4,
+      "end": 37.9,
+      "english": "And perhaps people will discover why the universe is accelerating.",
+      "chinese": "也许人们会发现宇宙为什么在加速膨胀。",
+      "vocabulary": "accelerate /əkˈseləreɪt/ v. 加速",
+      "grammar": "why 引导宾语从句，使用陈述语序。"
+    },
+    {
+      "id": 10,
+      "start": 37.9,
+      "end": 43.7,
+      "english": "Now, if nobody builds this, this thing gets canceled, nobody's going to make that discovery.",
+      "chinese": "如果没有人建造它，项目被取消，就没有人能取得那项发现。",
+      "vocabulary": "cancel /ˈkænsəl/ v. 取消",
+      "grammar": "get + 过去分词构成被动表达。"
+    },
+    {
+      "id": 11,
+      "start": 43.7,
+      "end": 45.3,
+      "english": "I can guarantee you that.",
+      "chinese": "这一点我可以向你保证。",
+      "vocabulary": "guarantee /ˌɡærənˈtiː/ v. 保证",
+      "grammar": "can + 动词原形。"
+    },
+    {
+      "id": 12,
+      "start": 45.3,
+      "end": 51,
+      "english": "So, let's finish the thing, put it in space because we're going to discover something.",
+      "chinese": "所以，让我们完成它，把它送入太空，因为我们将会有所发现。",
+      "vocabulary": "discover /dɪˈskʌvər/ v. 发现",
+      "grammar": "let's + 动词原形；because 表原因。"
+    },
+    {
+      "id": 13,
+      "start": 51,
+      "end": 52.7,
+      "english": "And you know what that is?",
+      "chinese": "你知道那会是什么吗？",
+      "vocabulary": "know /noʊ/ v. 知道",
+      "grammar": "what that is 为宾语从句。"
+    },
+    {
+      "id": 14,
+      "start": 52.7,
+      "end": 54.4,
+      "english": "Nobody knows.",
+      "chinese": "没人知道。",
+      "vocabulary": "nobody /ˈnoʊbədi/ pron. 没有人",
+      "grammar": "nobody 作主语，谓语用单数。"
+    },
+    {
+      "id": 15,
+      "start": 54.4,
+      "end": 56.2,
+      "english": "But it may dare I say it.",
+      "chinese": "但它或许会——恕我大胆地说——",
+      "vocabulary": "dare /der/ v. 敢于",
+      "grammar": "dare I say it 为插入语。"
+    },
+    {
+      "id": 16,
+      "start": 56.2,
+      "end": 58.7,
+      "english": "Change the world.",
+      "chinese": "改变世界。",
+      "vocabulary": "change /tʃeɪndʒ/ v. 改变",
+      "grammar": "承接上句 may，使用动词原形。"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+name: Bilingual video render smoke test
+on:
+  push:
+    paths:
+      - '.github/workflows/render-smoke.yml'
+      - 'translated/nasa-demo.json'
+      - 'scripts/overlay_v3.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install renderer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-cjk fonts-dejavu-core
+      - name: Download verified fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p output
+          filename=Bill_Nye_visits_Goddard_Space_Flight_Center.webm
+          hash=$(printf '%s' "$filename" | md5sum | cut -d' ' -f1)
+          curl --fail --location --retry 2 --max-time 120 --user-agent 'EnglishStudioIntegrationTest/1.0 (https://github.com/trade3403/english-video)' "https://upload.wikimedia.org/wikipedia/commons/${hash:0:1}/${hash:0:2}/$filename" -o source.webm
+          echo '1204061625d18b212b8ca1ae0e6310112fef19b68c7a4177d0480f967a974172  source.webm' | sha256sum -c -
+      - name: Test fixed upper-right overlay
+        run: |
+          python3 scripts/overlay_v3.py --selftest
+          python3 scripts/overlay_v3.py
+      - name: Render 1080p teaching video
+        run: |
+          ffmpeg -hide_banner -nostdin -y -i source.webm -vf "scale=1920:1080,setsar=1,ass=output/teaching.ass" -map 0:v:0 -map 0:a:0 -c:v libx264 -preset veryfast -crf 21 -pix_fmt yuv420p -r 24 -c:a aac -b:a 128k -movflags +faststart output/nasa-english-demo.mp4
+          ffmpeg -hide_banner -loglevel error -ss 23 -i output/nasa-english-demo.mp4 -frames:v 1 output/preview.png
+          ffmpeg -hide_banner -loglevel error -ss 12 -i output/nasa-english-demo.mp4 -frames:v 1 output/preview-long.png
+      - name: Verify output media
+        run: |
+          ffprobe -v error -show_streams -show_format -of json output/nasa-english-demo.mp4 > output/probe.json
+          python3 - <<'PY'
+          import json
+          p=json.load(open("output/probe.json"))
+          v=next(s for s in p["streams"] if s["codec_type"]=="video")
+          assert (v["width"],v["height"],v["codec_name"])==(1920,1080,"h264")
+          assert any(s["codec_type"]=="audio" for s in p["streams"])
+          assert abs(float(p["format"]["duration"])-58.671)<0.5
+          print(json.dumps(p["format"],indent=2))
+          PY
+          ffmpeg -v error -xerror -i output/nasa-english-demo.mp4 -f null -
+          sha256sum output/nasa-english-demo.mp4 | tee output/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bilingual-video-overlay-v3
+          path: output/
+          retention-days: 1
+          if-no-files-found: error

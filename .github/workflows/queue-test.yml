@@ -1,0 +1,55 @@
+name: Subtitle queue tests
+on:
+  push:
+    paths:
+      - 'scripts/queue.py'
+      - '.github/workflows/queue-test.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  queue:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify queue and resume behavior
+        run: |
+          python3 - <<'PY'
+          import importlib.util, tempfile, json
+          from pathlib import Path
+          spec=importlib.util.spec_from_file_location("subtitle_queue","scripts/queue.py")
+          q=importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(q)
+          data=q.read(Path("translated/nasa-demo.json"))
+          rows=data["segments"]
+          byid={r["id"]:r for r in rows}
+          with tempfile.TemporaryDirectory() as tmp:
+              root=Path(tmp)/"job"
+              m=q.split(Path("translated/nasa-demo.json"),root,180,15)
+              assert len(m["chunks"])>1
+              assert all(x["status"]=="pending" for x in q.inspect(root)[1])
+              for i,c in enumerate(m["chunks"]):
+                  pending=q.read(root/"pending"/(c["id"]+".json"))
+                  assert sum(len(x["english"]) for x in pending["segments"])<=180
+                  assert all(set(x)=={"id","english"} for x in pending["segments"])
+                  p=root/"translated"/(c["id"]+".json")
+                  t={"source_digest":c["source_digest"],"segments":[{k:byid[x["id"]][k] for k in ("id","chinese","vocabulary","grammar")} for x in pending["segments"]]}
+                  if i==0:
+                      q.write(p,{**t,"source_digest":"wrong"})
+                      assert q.inspect(root)[1][0]["status"]=="invalid"
+                      try: q.merge(root,root/"merged.json")
+                      except ValueError: pass
+                      else: raise AssertionError("invalid merge accepted")
+                  q.write(p,t)
+                  assert q.inspect(root)[1][i]["status"]=="complete"
+                  if i==0:
+                      assert q.split(Path("translated/nasa-demo.json"),root,180,15)==m
+                      assert q.inspect(root)[1][0]["status"]=="complete"
+                      try: q.merge(root,root/"merged.json")
+                      except ValueError: pass
+                      else: raise AssertionError("partial merge accepted")
+              q.merge(root,root/"merged.json")
+              assert q.read(root/"merged.json")["segments"]==rows
+              print(json.dumps({"chunks":len(m["chunks"]),"segments":len(rows),"round_trip":"PASS","resume":"PASS","invalid_digest_rejected":True,"partial_merge_rejected":True}))
+          PY

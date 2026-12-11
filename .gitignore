@@ -1,0 +1,8 @@
+jobs/
+output/
+*.mp4
+*.webm
+*.mkv
+.env
+.venv/
+__pycache__/
