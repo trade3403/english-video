@@ -1,0 +1,62 @@
+name: ChatGPT translation to verified video
+on:
+  push:
+    paths: ['fixtures/asr-nasa/translated/0001.json', '.github/workflows/translation-render-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/huggingface
+            ~/.cache/pip
+          key: english-asr-v1-${{ runner.os }}-${{ runner.arch }}-base-en-${{ hashFiles('requirements-asr.txt') }}
+      - name: Install test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-cjk
+          python3 -m venv .venv
+          .venv/bin/pip install --disable-pip-version-check -r requirements-asr.txt
+          .venv/bin/pip check
+      - name: Reproduce source queue and apply actual ChatGPT translation
+        shell: bash
+        run: |
+          set -euo pipefail
+          .venv/bin/python scripts/start_job.py --url https://upload.wikimedia.org/wikipedia/commons/d/dc/Bill_Nye_visits_Goddard_Space_Flight_Center.webm --rights 'NASA public-domain-labelled integration fixture; review before publication' --sha256 1204061625d18b212b8ca1ae0e6310112fef19b68c7a4177d0480f967a974172 --cache "$RUNNER_TEMP/english-work" --jobs "$RUNNER_TEMP/english-jobs" --caption-mode hard > result.json
+          cat result.json
+          .venv/bin/python - <<'PY'
+          import sys, json, shutil, os
+          from pathlib import Path
+          sys.path.insert(0,"scripts")
+          import produce
+          import subtitle_queue as q
+          data=q.read(Path("result.json"))
+          root=Path(data["job_path"])
+          assert data["job_id"]=="b9d3ebd20938091ba802af7f", "ASR output changed; obtain new translation task, never rebind a digest"
+          m,s,_=q.inspect(root)
+          response=q.read(Path("fixtures/asr-nasa/translated/0001.json"))
+          assert len(m["chunks"])==1 and m["chunks"][0]["source_digest"]==response["source_digest"]
+          q.write(root/"translated/0001.json",response)
+          assert all(x["status"]=="complete" for x in q.inspect(root)[1])
+          media=Path(os.environ["RUNNER_TEMP"])/"english-work/source"/(data["source_sha256"]+".media")
+          video=produce.finish(root,media)
+          report=q.read(root/"output/verification.json")
+          assert report["sha256"]==produce.sha(video)
+          assert report["review_status"]=="draft"
+          assert len(q.read(root/"output/layout.json"))==21
+          shutil.copytree(root,Path("verified-job"))
+          print(json.dumps(report))
+          print("Actual ASR -> ChatGPT translation -> verified MP4: PASS")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-v5-job
+          path: verified-job/
+          retention-days: 1
+          if-no-files-found: error

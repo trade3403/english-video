@@ -1,0 +1,131 @@
+{
+  "source_digest": "c7a69d13e4369411c41f22d5d9aa563c474010a0ba7e641ce85d0dec82a0122d",
+  "segments": [
+    {
+      "id": 1,
+      "chinese": "嗨，我是比尔·奈，行星学会执行董事。",
+      "vocabulary": "executive /ɪɡˈzekjətɪv/ 执行的",
+      "grammar": "同位语补充说明身份；姓名疑似识别有误。"
+    },
+    {
+      "id": 2,
+      "chinese": "这就是詹姆斯·韦布空间望远镜。",
+      "vocabulary": "telescope /ˈtelɪskoʊp/ 望远镜",
+      "grammar": "This is ... 用于介绍事物。"
+    },
+    {
+      "id": 3,
+      "chinese": "其实，这是詹姆斯·韦布空间望远镜的模型。",
+      "vocabulary": "actually /ˈæktʃuəli/ 其实",
+      "grammar": "a model of ... 表示……的模型。"
+    },
+    {
+      "id": 4,
+      "chinese": "它是这个模型的20倍大，还会将其中一个探测器冷却",
+      "vocabulary": "detector /dɪˈtektər/ 探测器",
+      "grammar": "20 times this big 表示大小为20倍。"
+    },
+    {
+      "id": 5,
+      "chinese": "至6开尔文。",
+      "vocabulary": "kelvin /ˈkelvɪn/ 开尔文",
+      "grammar": "cool ... to ... 冷却至某温度。"
+    },
+    {
+      "id": 6,
+      "chinese": "你只需让这些实心铍反射镜保持",
+      "vocabulary": "beryllium /bəˈrɪliəm/ 铍",
+      "grammar": "All you got to do is ... 只需……"
+    },
+    {
+      "id": 7,
+      "chinese": "极低的温度。",
+      "vocabulary": "cold /koʊld/ 寒冷的",
+      "grammar": "keep + 宾语 + 形容词，表示保持状态。"
+    },
+    {
+      "id": 8,
+      "chinese": "所以，如果你在太空中有足够多的反射镜，",
+      "vocabulary": "enough /ɪˈnʌf/ 足够的",
+      "grammar": "if 引导条件状语从句。"
+    },
+    {
+      "id": 9,
+      "chinese": "就能回望过去。",
+      "vocabulary": "past /pæst/ 过去",
+      "grammar": "look into ... 此处指观察、探究。"
+    },
+    {
+      "id": 10,
+      "chinese": "你能看到来自宇宙大爆炸的光。",
+      "vocabulary": "light /laɪt/ 光",
+      "grammar": "that 引导定语从句，修饰 light。"
+    },
+    {
+      "id": 11,
+      "chinese": "我说的是光，但实际上会是热。",
+      "vocabulary": "heat /hiːt/ 热",
+      "grammar": "be going to 表示对未来的预测。"
+    },
+    {
+      "id": 12,
+      "chinese": "也许人们会发现宇宙为何在加速膨胀。",
+      "vocabulary": "accelerate /əkˈseləreɪt/ 加速",
+      "grammar": "why 引导宾语从句，用陈述语序。"
+    },
+    {
+      "id": 13,
+      "chinese": "如果没人建造它，这个项目被取消，",
+      "vocabulary": "cancel /ˈkænsəl/ 取消",
+      "grammar": "get + 过去分词构成被动表达。"
+    },
+    {
+      "id": 14,
+      "chinese": "就没人能取得这一发现。",
+      "vocabulary": "discovery /dɪˈskʌvəri/ 发现",
+      "grammar": "make a discovery 固定搭配。"
+    },
+    {
+      "id": 15,
+      "chinese": "这一点我可以向你保证。",
+      "vocabulary": "guarantee /ˌɡærənˈtiː/ 保证",
+      "grammar": "can + 动词原形，表示能够。"
+    },
+    {
+      "id": 16,
+      "chinese": "所以，让我们完成它，把它送入太空，",
+      "vocabulary": "finish /ˈfɪnɪʃ/ 完成",
+      "grammar": "Let's + 动词原形，提出建议。"
+    },
+    {
+      "id": 17,
+      "chinese": "因为我们将会有所发现。",
+      "vocabulary": "discover /dɪˈskʌvər/ 发现",
+      "grammar": "because 引导原因状语从句。"
+    },
+    {
+      "id": 18,
+      "chinese": "你知道那会是什么吗？",
+      "vocabulary": "know /noʊ/ 知道",
+      "grammar": "what that is 为宾语从句。"
+    },
+    {
+      "id": 19,
+      "chinese": "没人知道。",
+      "vocabulary": "nobody /ˈnoʊbədi/ 没有人",
+      "grammar": "nobody 作主语，谓语用单数。"
+    },
+    {
+      "id": 20,
+      "chinese": "但它或许会——我敢这么说——",
+      "vocabulary": "dare /der/ 敢于",
+      "grammar": "dare I say it 是插入语。"
+    },
+    {
+      "id": 21,
+      "chinese": "改变世界。",
+      "vocabulary": "change /tʃeɪndʒ/ 改变",
+      "grammar": "承接上句 may，使用动词原形。"
+    }
+  ]
+}
