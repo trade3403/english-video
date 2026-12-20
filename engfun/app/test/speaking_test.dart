@@ -1,0 +1,17 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:engfun/speaking.dart';
+
+void main() {
+  testWidgets('speaking page sends text and shows reply', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: SpeakingPage()));
+    await tester.enterText(find.byType(TextField), 'Hello, my name is Alex');
+    await tester.tap(find.byIcon(Icons.send));
+    await tester.pumpAndSettle();
+    expect(find.text('Hello, my name is Alex'), findsOneWidget);
+    expect(find.textContaining('Could you tell me'), findsOneWidget);
+    await tester.tap(find.text('Order a coffee'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('How would you like your coffee?'), findsOneWidget);
+  });
+}
