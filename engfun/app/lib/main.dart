@@ -51,7 +51,7 @@ class _ShellState extends State<Shell> {
           Container(width: 112, height: 82, decoration: BoxDecoration(
             gradient: LinearGradient(colors: c.category == '每日时文' ? [const Color(0xff123b62), const Color(0xff58a8c5)] : [const Color(0xff101d48), const Color(0xff586ba3)]),
             borderRadius: BorderRadius.circular(14)),
-            child: Icon(c.category == '每日时文' ? Icons.auto_awesome : Icons.public, color: Colors.white, size: 38)),
+            child: ClipRRect(borderRadius: BorderRadius.circular(14), child: CustomPaint(painter: _CoverPainter(c.category != '每日时文'), child: const SizedBox.expand()))),
           const SizedBox(width: 14),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(c.title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
@@ -69,15 +69,20 @@ class _ShellState extends State<Shell> {
   Widget home() => ListView(
     padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),
     children: [
-      Text('Good morning.', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
-      const SizedBox(height: 5),
-      Text('每天进步一点点', style: Theme.of(context).textTheme.bodyLarge),
+      Stack(children: [
+        const Positioned.fill(child: CustomPaint(painter: _MountainPainter())),
+        Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Good morning.', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 5),
+          Text('每天进步一点点', style: Theme.of(context).textTheme.bodyLarge),
+        ])),
+      ]),
       const SizedBox(height: 18),
       Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xff183f80), Color(0xff477bb5)]), borderRadius: BorderRadius.circular(22)),
         child: Stack(children: [
-          const Positioned(right: -12, bottom: -25, child: Icon(Icons.landscape_outlined, size: 175, color: Color(0x337fffff))),
+          const Positioned.fill(child: CustomPaint(painter: _LandscapePainter())),
           Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text("TODAY'S LEARNING", style: TextStyle(color: Colors.white70, letterSpacing: 1)),
             const SizedBox(height: 8),
@@ -135,4 +140,76 @@ class _ShellState extends State<Shell> {
       NavigationDestination(icon: Icon(Icons.person_outline), label: '我的'),
     ]),
   );
+}
+
+class _MountainPainter extends CustomPainter {
+  const _MountainPainter();
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()..color = const Color(0x3373a8dc);
+    final w = size.width, h = size.height;
+    canvas.drawPath(Path()..moveTo(w*.42,h)..lineTo(w*.72,h*.12)..lineTo(w*.82,h*.55)..lineTo(w*.92,h*.02)..lineTo(w,h*.38)..lineTo(w,h)..close(),p);
+    p.color = const Color(0x4484b9dc);
+    canvas.drawPath(Path()..moveTo(w*.56,h)..lineTo(w*.83,h*.36)..lineTo(w*.91,h*.63)..lineTo(w,h*.28)..lineTo(w,h)..close(),p);
+  }
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _LandscapePainter extends CustomPainter {
+  const _LandscapePainter();
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w=size.width,h=size.height;
+    final p=Paint();
+    p.color=const Color(0xff6d94b9);
+    canvas.drawCircle(Offset(w*.87,h*.24),h*.18,p);
+    p.color=const Color(0xff244b70);
+    canvas.drawPath(Path()..moveTo(w*.48,h)..lineTo(w*.72,h*.68)..lineTo(w*.83,h*.57)..lineTo(w,h*.72)..lineTo(w,h)..close(),p);
+    p.color=const Color(0xffe1e8ec);
+    canvas.drawPath(Path()..moveTo(w*.84,h*.62)..lineTo(w*.855,h*.24)..lineTo(w*.89,h*.24)..lineTo(w*.91,h*.62)..close(),p);
+    p.color=const Color(0xffb65c4d);
+    canvas.drawRect(Rect.fromLTWH(w*.85,h*.21,w*.045,h*.06),p);
+    canvas.drawPath(Path()..moveTo(w*.84,h*.21)..lineTo(w*.873,h*.15)..lineTo(w*.905,h*.21)..close(),p);
+    p.color=const Color(0xff183f80);
+    canvas.drawRect(Rect.fromLTWH(w*.87,h*.38,w*.012,h*.08),p);
+    p.shader=const LinearGradient(colors:[Color(0xff183f80),Color(0xdd183f80),Color(0x00183f80)],stops:[0,.52,1]).createShader(Offset.zero & size);
+    canvas.drawRect(Offset.zero & size,p);
+  }
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _CoverPainter extends CustomPainter {
+  const _CoverPainter(this.space);
+  final bool space;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w=size.width,h=size.height;
+    final p=Paint();
+    if(space){
+      p.color=const Color(0xffe2efff);
+      for(var i=0;i<18;i++){canvas.drawCircle(Offset(w*((i*37)%97)/97,h*((i*23)%89)/89),.8,p);}
+      p.color=const Color(0xff63a8d8);
+      canvas.drawCircle(Offset(w*.68,h*.76),h*.48,p);
+      p.color=const Color(0xffa3d7d5);
+      canvas.drawOval(Rect.fromLTWH(w*.45,h*.51,w*.33,h*.17),p);
+      p.color=Colors.white;
+      canvas.drawPath(Path()..moveTo(w*.13,h*.38)..lineTo(w*.13,h*.64)..lineTo(w*.31,h*.51)..close(),p);
+    }else{
+      p.color=const Color(0xff8bd5e6);
+      p.style=PaintingStyle.stroke;
+      p.strokeWidth=1.5;
+      for(var i=0;i<5;i++){final y=h*(.18+i*.15);canvas.drawLine(Offset(w*.08,y),Offset(w*.35,y),p);canvas.drawLine(Offset(w*.65,y),Offset(w*.92,y),p);}
+      p.style=PaintingStyle.fill;
+      p.color=const Color(0xffdcebf2);
+      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(w*.32,h*.22,w*.36,h*.55),const Radius.circular(8)),p);
+      p.color=const Color(0xff164b73);
+      canvas.drawCircle(Offset(w*.43,h*.43),h*.045,p);
+      canvas.drawCircle(Offset(w*.57,h*.43),h*.045,p);
+      canvas.drawRect(Rect.fromLTWH(w*.43,h*.59,w*.14,h*.035),p);
+    }
+  }
+  @override
+  bool shouldRepaint(covariant _CoverPainter oldDelegate) => oldDelegate.space != space;
 }
