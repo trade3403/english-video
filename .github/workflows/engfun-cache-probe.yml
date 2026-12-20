@@ -1,0 +1,31 @@
+name: Engfun cache probe
+on:
+  push:
+    branches: [engfun-sdk]
+    paths:
+      - '.github/workflows/engfun-cache-probe.yml'
+permissions:
+  contents: read
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          mkdir -p "$RUNNER_TEMP/engfun-cache-probe"
+          printf 'engfun synthetic cache probe\n' > "$RUNNER_TEMP/engfun-cache-probe/probe.txt"
+      - uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/engfun-cache-probe
+          key: engfun-probe-${{ github.run_id }}
+  restore:
+    needs: save
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/engfun-cache-probe
+          key: engfun-probe-${{ github.run_id }}
+          fail-on-cache-miss: true
+      - run: grep -Fx 'engfun synthetic cache probe' "$RUNNER_TEMP/engfun-cache-probe/probe.txt"
