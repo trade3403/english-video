@@ -28,7 +28,7 @@ class HttpSpeakingService implements SpeakingService {
       request.write(jsonEncode({'message': message, 'history': history}));
       final response = await request.close().timeout(const Duration(seconds: 30));
       final body = await utf8.decodeStream(response).timeout(const Duration(seconds: 30));
-      if (response.statusCode < 200 || response.statusCode >= 300) throw HttpException('AI service HTTP ' + response.statusCode.toString());
+      if (response.statusCode < 200 || response.statusCode >= 300) throw HttpException('AI service HTTP ${response.statusCode}');
       final data = jsonDecode(body);
       if (data is! Map || data['reply'] is! String || (data['reply'] as String).trim().isEmpty) throw const FormatException('Invalid AI response');
       return (data['reply'] as String).trim();
