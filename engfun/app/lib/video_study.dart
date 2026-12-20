@@ -10,11 +10,33 @@ const demoDictionary = <String, String>{
   'responsibly': '负责任地', 'explore': '探索',
 };
 
+enum ReviewGrade { again, hard, good, easy }
+
+class VocabularyReview {
+  VocabularyReview({required this.dueAt, this.intervalDays = 0, this.ease = 2.5, this.repetitions = 0});
+  DateTime dueAt;
+  int intervalDays, repetitions;
+  double ease;
+  void apply(ReviewGrade grade, DateTime now) {
+    switch (grade) {
+      case ReviewGrade.again:
+        repetitions = 0; intervalDays = 0; ease = (ease - 0.2).clamp(1.3, 3.0).toDouble(); dueAt = now.add(const Duration(minutes: 10));
+      case ReviewGrade.hard:
+        intervalDays = intervalDays < 1 ? 1 : (intervalDays * 1.2).ceil(); repetitions++; ease = (ease - 0.15).clamp(1.3, 3.0).toDouble(); dueAt = now.add(Duration(days: intervalDays));
+      case ReviewGrade.good:
+        intervalDays = intervalDays == 0 ? 1 : intervalDays == 1 ? 3 : (intervalDays * ease).round(); repetitions++; dueAt = now.add(Duration(days: intervalDays));
+      case ReviewGrade.easy:
+        intervalDays = intervalDays == 0 ? 2 : (intervalDays * (ease + 0.5)).round().clamp(2, 365); repetitions++; ease = (ease + 0.15).clamp(1.3, 3.0).toDouble(); dueAt = now.add(Duration(days: intervalDays));
+    }
+  }
+}
+
 class VideoStudyStore {
   VideoStudyStore({SharedPreferences? preferences}) : _preferences = preferences;
   SharedPreferences? _preferences;
   Future<void> _pending = Future.value();
   bool saveFailed = false;
+  final reviews = <String, VocabularyReview>{};
   final meanings = <String, String>{...demoDictionary};
   static const storageKey = 'engfun.video.study.v1';
 
@@ -29,6 +51,8 @@ class VideoStudyStore {
       final words = data['favorites'];
       final positions = data['history'];
       final savedMeanings = data['meanings'];
+      final savedReviews = data['reviews'];
+      if (savedReviews is Map) { for (final e in savedReviews.entries) { if (e.key is String && e.value is Map) { final v = e.value as Map; final due = v['dueAt']; if (due is String) { final parsed = DateTime.tryParse(due); if (parsed != null) reviews[e.key as String] = VocabularyReview(dueAt: parsed, intervalDays: v['intervalDays'] is int ? v['intervalDays'] as int : 0, ease: v['ease'] is num ? (v['ease'] as num).toDouble() : 2.5, repetitions: v['repetitions'] is int ? v['repetitions'] as int : 0); } } } }
       if (savedMeanings is Map) { for (final e in savedMeanings.entries) { if (e.key is String && e.value is String) meanings[e.key as String] = e.value as String; } }
       if (words is List) {
         favorites.addAll(words.whereType<String>().map(normalize).where((word) => lookup(word) != null));
@@ -46,7 +70,7 @@ class VideoStudyStore {
   void persist() {
     final prefs = _preferences;
     if (prefs == null) return;
-    final snapshot = jsonEncode({'favorites': favorites.toList(), 'history': history.map((key, value) => MapEntry(key, value.inMilliseconds)), 'meanings': meanings});
+    final snapshot = jsonEncode({'favorites': favorites.toList(), 'history': history.map((key, value) => MapEntry(key, value.inMilliseconds)), 'meanings': meanings, 'reviews': reviews.map((key, value) => MapEntry(key, {'dueAt': value.dueAt.toIso8601String(), 'intervalDays': value.intervalDays, 'ease': value.ease, 'repetitions': value.repetitions}))});
     _pending = _pending.then((_) async {
       try { saveFailed = !await prefs.setString(storageKey, snapshot); }
       catch (_) { saveFailed = true; }
@@ -73,6 +97,18 @@ class VideoStudyStore {
     favorites.add(key);
     persist();
     return true;
+  }
+  void gradeWord(String word, ReviewGrade grade, {DateTime? now}) {
+    final key = normalize(word);
+    if (lookup(key) == null) return;
+    final time = now ?? DateTime.now();
+    final review = reviews.putIfAbsent(key, () => VocabularyReview(dueAt: time));
+    review.apply(grade, time);
+    persist();
+  }
+  List<String> dueWords({DateTime? now}) {
+    final time = now ?? DateTime.now();
+    return favorites.where((word) { final due = reviews[word]?.dueAt; return due == null || !due.isAfter(time); }).toList();
   }
   void record(String lesson, Duration position) {
     if (position >= Duration.zero) { history[lesson] = position; persist(); }
