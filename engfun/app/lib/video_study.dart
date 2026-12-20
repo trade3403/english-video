@@ -36,6 +36,7 @@ class VideoStudyStore {
   SharedPreferences? _preferences;
   Future<void> _pending = Future.value();
   bool saveFailed = false;
+  int quizAttempts = 0, quizCorrect = 0;
   final reviews = <String, VocabularyReview>{};
   final meanings = <String, String>{...demoDictionary};
   static const storageKey = 'engfun.video.study.v1';
@@ -51,6 +52,8 @@ class VideoStudyStore {
       final words = data['favorites'];
       final positions = data['history'];
       final savedMeanings = data['meanings'];
+      quizAttempts = data['quizAttempts'] is int ? data['quizAttempts'] as int : 0;
+      quizCorrect = data['quizCorrect'] is int ? data['quizCorrect'] as int : 0;
       final savedReviews = data['reviews'];
       if (savedReviews is Map) { for (final e in savedReviews.entries) { if (e.key is String && e.value is Map) { final v = e.value as Map; final due = v['dueAt']; if (due is String) { final parsed = DateTime.tryParse(due); if (parsed != null) reviews[e.key as String] = VocabularyReview(dueAt: parsed, intervalDays: v['intervalDays'] is int ? v['intervalDays'] as int : 0, ease: v['ease'] is num ? (v['ease'] as num).toDouble() : 2.5, repetitions: v['repetitions'] is int ? v['repetitions'] as int : 0); } } } }
       if (savedMeanings is Map) { for (final e in savedMeanings.entries) { if (e.key is String && e.value is String) meanings[e.key as String] = e.value as String; } }
@@ -70,7 +73,7 @@ class VideoStudyStore {
   void persist() {
     final prefs = _preferences;
     if (prefs == null) return;
-    final snapshot = jsonEncode({'favorites': favorites.toList(), 'history': history.map((key, value) => MapEntry(key, value.inMilliseconds)), 'meanings': meanings, 'reviews': reviews.map((key, value) => MapEntry(key, {'dueAt': value.dueAt.toIso8601String(), 'intervalDays': value.intervalDays, 'ease': value.ease, 'repetitions': value.repetitions}))});
+    final snapshot = jsonEncode({'favorites': favorites.toList(), 'history': history.map((key, value) => MapEntry(key, value.inMilliseconds)), 'meanings': meanings, 'reviews': reviews.map((key, value) => MapEntry(key, {'dueAt': value.dueAt.toIso8601String(), 'intervalDays': value.intervalDays, 'ease': value.ease, 'repetitions': value.repetitions})), 'quizAttempts': quizAttempts, 'quizCorrect': quizCorrect});
     _pending = _pending.then((_) async {
       try { saveFailed = !await prefs.setString(storageKey, snapshot); }
       catch (_) { saveFailed = true; }
@@ -98,6 +101,13 @@ class VideoStudyStore {
     persist();
     return true;
   }
+  void recordQuizAnswer(String word, bool correct, {DateTime? now}) {
+    quizAttempts++;
+    if (correct) { quizCorrect++; gradeWord(word, ReviewGrade.good, now: now); }
+    else { gradeWord(word, ReviewGrade.again, now: now); }
+    persist();
+  }
+  double get quizAccuracy => quizAttempts == 0 ? 0 : quizCorrect / quizAttempts;
   void gradeWord(String word, ReviewGrade grade, {DateTime? now}) {
     final key = normalize(word);
     if (lookup(key) == null) return;
