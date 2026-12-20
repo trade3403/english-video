@@ -177,9 +177,9 @@ class _VideoDetailState extends State<VideoDetail> with WidgetsBindingObserver {
           ]),
           Wrap(spacing: 12, crossAxisAlignment: WrapCrossAlignment.center, children: [
             const Text('循环次数'),
-            DropdownButton<int>(value: repeat.limit, items: [1, 3, 5, 0].map((n) => DropdownMenuItem(value: n, child: Text(n == 0 ? '无限' : '${n}次'))).toList(), onChanged: repeat.active || busy ? null : (n) => setState(() => repeat.limit = n!)),
+            DropdownButton<int>(value: repeat.limit, items: [1, 3, 5, 0].map((n) => DropdownMenuItem(value: n, child: Text(n == 0 ? '无限' : '$n次'))).toList(), onChanged: repeat.active || busy ? null : (n) => setState(() => repeat.limit = n!)),
             const Text('停顿'),
-            DropdownButton<int>(value: gap, items: [0, 2, 5].map((n) => DropdownMenuItem(value: n, child: Text('${n}秒'))).toList(), onChanged: repeat.active || busy ? null : (n) => setState(() => gap = n!)),
+            DropdownButton<int>(value: gap, items: [0, 2, 5].map((n) => DropdownMenuItem(value: n, child: Text('$n秒'))).toList(), onChanged: repeat.active || busy ? null : (n) => setState(() => gap = n!)),
           ]),
         ]))),
       const SizedBox(height: 16),
