@@ -1,0 +1,61 @@
+name: Engfun app cloud CI
+on:
+  push:
+    branches: [engfun-sdk]
+    paths: ['engfun/app/**', '.github/workflows/engfun-app-cloud.yml']
+permissions:
+  contents: read
+concurrency:
+  group: engfun-app-cloud
+  cancel-in-progress: false
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/engfun-sdk-bundle
+          key: engfun-flutter-linux-x64-3.29.3-android-v1
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/engfun-android-bundle
+          key: engfun-jdk17-android35-ndk27-linux-x64-v2
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/build-bundle
+          key: engfun-flutter-3.29.3-build-deps-v1
+          fail-on-cache-miss: true
+      - name: Analyze test and build
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          for b in engfun-sdk-bundle engfun-android-bundle build-bundle; do (cd "$b" && sha256sum -c SHA256SUMS); done
+          mkdir -p java android gradle-cache pub-cache
+          tar -xzf engfun-sdk-bundle/flutter-linux-x64-3.29.3.tar.gz
+          tar -xzf engfun-android-bundle/jdk17.tar.gz -C java
+          tar -xzf engfun-android-bundle/android-sdk.tar.gz -C android
+          tar -xzf build-bundle/gradle.tar.gz -C gradle-cache
+          tar -xzf build-bundle/pub.tar.gz -C pub-cache
+          export JAVA_HOME="$RUNNER_TEMP/java" ANDROID_HOME="$RUNNER_TEMP/android" ANDROID_SDK_ROOT="$RUNNER_TEMP/android"
+          export GRADLE_USER_HOME="$RUNNER_TEMP/gradle-cache" PUB_CACHE="$RUNNER_TEMP/pub-cache"
+          export PATH="$RUNNER_TEMP/flutter/bin:$JAVA_HOME/bin:$PATH"
+          flutter config --no-analytics
+          flutter config --android-sdk "$ANDROID_HOME"
+          flutter config --jdk-dir "$JAVA_HOME"
+          flutter create --platforms=android --org com.engfun --project-name engfun --no-pub "$RUNNER_TEMP/app"
+          cp "$GITHUB_WORKSPACE/engfun/app/pubspec.yaml" "$RUNNER_TEMP/app/"
+          cp -r "$GITHUB_WORKSPACE/engfun/app/lib/." "$RUNNER_TEMP/app/lib/"
+          cp -r "$GITHUB_WORKSPACE/engfun/app/test/." "$RUNNER_TEMP/app/test/"
+          cd "$RUNNER_TEMP/app"
+          flutter pub get --offline
+          flutter analyze
+          flutter test
+          flutter build apk --debug --no-pub
+          test -s build/app/outputs/flutter-apk/app-debug.apk
+          sha256sum build/app/outputs/flutter-apk/app-debug.apk
+          du -h build/app/outputs/flutter-apk/app-debug.apk
