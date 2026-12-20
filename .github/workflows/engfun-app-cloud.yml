@@ -117,7 +117,13 @@ jobs:
           }
           DART
           flutter test test/home_capture_test.dart
-          flutter build apk --debug --no-pub
+          build_ok=false
+          for attempt in 1 2 3; do
+            echo "Android build attempt $attempt/3"
+            if flutter build apk --debug --no-pub; then build_ok=true; break; fi
+            if [ "$attempt" -lt 3 ]; then sleep $((attempt * 30)); fi
+          done
+          test "$build_ok" = true
           test -s build/app/outputs/flutter-apk/app-debug.apk
           sha256sum build/app/outputs/flutter-apk/app-debug.apk
           du -h build/app/outputs/flutter-apk/app-debug.apk
