@@ -107,11 +107,13 @@ class _GrammarPracticePageState extends State<GrammarPracticePage> {
   @override
   Widget build(BuildContext context) {
     if (questions.isEmpty) return Scaffold(appBar: AppBar(title: const Text('语法练习')), body: const Center(child: Text('该主题暂时没有练习题')));
-    if (index >= questions.length) return Scaffold(appBar: AppBar(title: const Text('练习结果')), body: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-      Text('得分：$score / ${questions.length}', style: Theme.of(context).textTheme.headlineMedium),
-      Text('正确率：${(score / questions.length * 100).round()}%'),
-      FilledButton(onPressed: () => Navigator.pop(context), child: const Text('完成')),
-    ])));
+    if (index >= questions.length) {
+      return Scaffold(appBar: AppBar(title: const Text('练习结果')), body: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Text('得分：$score / ${questions.length}', style: Theme.of(context).textTheme.headlineMedium),
+        Text('正确率：${(score / questions.length * 100).round()}%'),
+        FilledButton(onPressed: () => Navigator.pop(context), child: const Text('完成')),
+      ])));
+    }
     final question = questions[index];
     return Scaffold(appBar: AppBar(title: Text('练习 ${index + 1} / ${questions.length}')), body: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text(widget.lesson.title, style: Theme.of(context).textTheme.titleMedium),
