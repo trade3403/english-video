@@ -27,7 +27,7 @@ class Shell extends StatefulWidget {
 class _ShellState extends State<Shell> {
   int index = 0;
   late final Future<List<Course>> courses = widget.repository.recommendations();
-  static const labels = ['首页', '学习', '发现', '我的'];
+  static const labels = ['首页', '学习', 'AI口语', '词汇', '我的'];
   static const features = ['视频精听', '每日时文', 'AI口语', '智能词汇', '语法课堂', '听力训练', '学习计划', '更多'];
   static const icons = [Icons.play_circle_outline, Icons.article_outlined, Icons.mic_none, Icons.menu_book, Icons.school_outlined, Icons.headphones, Icons.track_changes, Icons.grid_view_rounded];
 
@@ -130,7 +130,8 @@ class _ShellState extends State<Shell> {
     bottomNavigationBar: NavigationBar(selectedIndex: index, onDestinationSelected: (i) => setState(() => index = i), destinations: const [
       NavigationDestination(icon: Icon(Icons.home_outlined), label: '首页'),
       NavigationDestination(icon: Icon(Icons.auto_stories_outlined), label: '学习'),
-      NavigationDestination(icon: Icon(Icons.explore_outlined), label: '发现'),
+      NavigationDestination(icon: Icon(Icons.mic_none), label: 'AI口语'),
+      NavigationDestination(icon: Icon(Icons.menu_book_outlined), label: '词汇'),
       NavigationDestination(icon: Icon(Icons.person_outline), label: '我的'),
     ]),
   );
