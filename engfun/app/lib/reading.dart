@@ -31,7 +31,7 @@ class _ReadingPageState extends State<ReadingPage> {
       ],
       const Divider(),
       const Text('重点词汇'),
-      ListTile(title: const Text('responsibly'), subtitle: const Text('adv. 负责任地'), onTap: () => showDialog<void>(context: context, builder: (context) => AlertDialog(title: const Text('responsibly'), content: const Text('adv. 负责任地\nUse AI responsibly.\n负责任地使用人工智能。'), actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('关闭'))]))),
+      ListTile(title: const Text('responsibly'), subtitle: const Text('adv. 负责任地'), trailing: Icon(videoStudy.favorites.contains('responsibly') ? Icons.bookmark : Icons.bookmark_border), onTap: () async { videoStudy.addWord('responsibly', '负责任地'); await showWordLookup(context, 'responsibly', videoStudy); if (context.mounted) setState(() {}); }),
     ]),
   );
 }
