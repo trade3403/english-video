@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'video_study.dart';
 
 class ReadingPage extends StatefulWidget {
   const ReadingPage({super.key});

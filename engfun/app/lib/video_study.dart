@@ -7,6 +7,7 @@ const demoDictionary = <String, String>{
   'hello': '你好', 'welcome': '欢迎', 'lesson': '课程',
   'learn': '学习', 'something': '某事', 'new': '新的', 'together': '一起',
   'listen': '听', 'carefully': '仔细地', 'repeat': '重复', 'sentence': '句子',
+  'responsibly': '负责任地', 'explore': '探索',
 };
 
 class VideoStudyStore {
@@ -14,19 +15,23 @@ class VideoStudyStore {
   SharedPreferences? _preferences;
   Future<void> _pending = Future.value();
   bool saveFailed = false;
+  final meanings = <String, String>{...demoDictionary};
   static const storageKey = 'engfun.video.study.v1';
 
   Future<void> restore() async {
     try {
       _preferences ??= await SharedPreferences.getInstance();
-      final raw = _preferences!.getString(storageKey);
+      meanings.addAll(demoDictionary);
+    final raw = _preferences!.getString(storageKey);
       if (raw == null) return;
       final data = jsonDecode(raw);
       if (data is! Map) return;
       final words = data['favorites'];
       final positions = data['history'];
+      final savedMeanings = data['meanings'];
+      if (savedMeanings is Map) { for (final e in savedMeanings.entries) { if (e.key is String && e.value is String) meanings[e.key as String] = e.value as String; } }
       if (words is List) {
-        favorites.addAll(words.whereType<String>().where((word) => lookup(word) != null));
+        favorites.addAll(words.whereType<String>().map(normalize).where((word) => lookup(word) != null));
       }
       if (positions is Map) {
         for (final entry in positions.entries) {
@@ -41,7 +46,7 @@ class VideoStudyStore {
   void persist() {
     final prefs = _preferences;
     if (prefs == null) return;
-    final snapshot = jsonEncode({'favorites': favorites.toList(), 'history': history.map((key, value) => MapEntry(key, value.inMilliseconds))});
+    final snapshot = jsonEncode({'favorites': favorites.toList(), 'history': history.map((key, value) => MapEntry(key, value.inMilliseconds)), 'meanings': meanings});
     _pending = _pending.then((_) async {
       try { saveFailed = !await prefs.setString(storageKey, snapshot); }
       catch (_) { saveFailed = true; }
@@ -54,7 +59,13 @@ class VideoStudyStore {
   final favorites = <String>{};
   final history = <String, Duration>{};
   String normalize(String word) => word.toLowerCase().trim();
-  String? lookup(String word) => demoDictionary[normalize(word)];
+  String? lookup(String word) => meanings[normalize(word)];
+  void addWord(String word, String meaning) {
+    final key = normalize(word);
+    if (key.isEmpty || meaning.trim().isEmpty) return;
+    meanings[key] = meaning.trim();
+    persist();
+  }
   bool toggle(String word) {
     final key = normalize(word);
     if (lookup(key) == null) return false;

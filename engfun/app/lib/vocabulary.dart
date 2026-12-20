@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'video_study.dart';
 
 class VocabularyEntry {
   const VocabularyEntry(this.word, this.phonetic, this.part, this.meaning, this.example, this.translation, this.level);
@@ -38,7 +39,8 @@ class _VocabularyPageState extends State<VocabularyPage> {
       const SizedBox(height: 12),
       Wrap(spacing: 8, children: ['全部', 'A2', 'B1', 'B2'].map((value) => ChoiceChip(label: Text(value), selected: level == value, onSelected: (_) => setState(() => level = value))).toList()),
       const SizedBox(height: 8),
-      Text('共 ${entries.length} 个单词'),
+      Text('共 ${entries.length} 个单词 · 收藏 ${videoStudy.favorites.length} 个'),
+      if (videoStudy.favorites.isNotEmpty) Wrap(spacing: 8, children: [for (final word in videoStudy.favorites) ActionChip(avatar: const Icon(Icons.bookmark, size: 16), label: Text(word), onPressed: () { setState(() => query = word); })]),
       if (entries.isEmpty) const Padding(padding: EdgeInsets.all(24), child: Center(child: Text('暂无匹配单词'))),
       for (final entry in entries) Card(child: ListTile(title: Text(entry.word), subtitle: Text('${entry.part} ${entry.meaning}'), trailing: Text(entry.level), onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => VocabularyDetail(entry: entry))))),
     ]);
