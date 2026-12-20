@@ -1,9 +1,6 @@
 name: Engfun E04 build dependency cache
 on:
-  push:
-    branches: [engfun-sdk]
-    paths:
-      - '.github/workflows/engfun-build-cache.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -63,9 +60,3 @@ jobs:
         with:
           path: ${{ runner.temp }}/build-bundle
           key: engfun-flutter-3.29.3-build-deps-v1
-      - uses: actions/upload-artifact@v4
-        with:
-          name: engfun-build-deps
-          path: ${{ runner.temp }}/build-bundle/
-          compression-level: 0
-          retention-days: 3
