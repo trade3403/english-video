@@ -23,3 +23,5 @@ F03 accepted (50595285117). Next F04 video learning. Home screenshot capture pas
 2026-12-20: F04.5 video vocabulary lookup, favorites and session history accepted CI 50604333228, commit bb995d2d697de01e151039920cb20eed98c4ffd3. Analyze clean, 10 tests and 1 capture test passed, Gradle 60.8s, APK 88M. F04.1-F04.5 build acceptance complete. Mock dictionary and in-memory history only; device playback, production content and persistence pending. Next F05 vocabulary and persistent storage. No artifacts.
 
 2026-12-20: F05.1 vocabulary catalog CI 50606030483 passed, commit e1d703de53525ed134cbd67ea2d02607a66666a9. Analyze clean, 12 tests and 1 capture test passed, Gradle 64.5s, APK 88M. Six sample entries, search, filters and detail. Next F05.2 persistence. No artifacts.
+
+2026-12-20: F05.2 local persistence CI 50607808267 passed, fix commit f33e1f1adb9a151734e7e2b519e4bacf5e577bea. Analyze clean, 14 tests and 1 capture test passed, APK build succeeded after Gradle retries; SharedPreferences favorites/history restore implemented. No artifacts. Next F05.3 shared vocabulary favorites across reading/video.
