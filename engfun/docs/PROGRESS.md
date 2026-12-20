@@ -8,3 +8,5 @@ Next: F02 home UI.
 2026-12-20: F03 accepted CI 50595285117, commit 4b4bf58a7a003a6fed18a317e053a783963a1450. Screenshot CI 50595868940 passed: analyze clean, 2 widget tests and 1 capture test, Gradle 70.8s, APK 84M. PNG commit b5ee7ab. Artifact cleanup CI 50595394434 succeeded. No APK retained.
 
 2026-12-20: Screenshot font fix CI 50596274945 passed; commit 4850ab58873a006fd51189ce4eb7266e75ba75e8, PNG commit e8a36d4. Analyze clean, 2 functional tests and 1 capture test passed, APK built. Visual review pending; no artifacts.
+
+2026-12-20: F02.1 home layout revision CI 50597043271 succeeded, source a4ffc87adff60be72b801767cc1f1d91d76cdaee, screenshots 3a1f038. Analyze clean, 2 functional tests and 1 capture test passed, Gradle 55.5s, APK 84M. Photo assets and visual acceptance pending; search/notification placeholders. No artifacts. Next refine home imagery then F04.
