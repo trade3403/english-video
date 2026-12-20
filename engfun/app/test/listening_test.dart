@@ -14,6 +14,7 @@ void main() {
     expect(find.text('At the Coffee Shop'), findsOneWidget);
     await tester.tap(find.text('At the Coffee Shop'));
     await tester.pumpAndSettle();
-    expect(find.text('音频播放器将在 F06.2 接入。'), findsOneWidget);
+    expect(find.text('加载测试音频'), findsOneWidget);
+    expect(find.text('当前为公共测试音频，正式听力课程音频待接入。'), findsOneWidget);
   });
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
 
 class ListeningLesson {
   const ListeningLesson({required this.title, required this.translation, required this.category, required this.level, required this.duration, required this.description});
@@ -69,6 +70,89 @@ class ListeningDetailPage extends StatelessWidget {
     const SizedBox(height: 12),
     Text(lesson.description),
     const Divider(),
-    const Text('音频播放器将在 F06.2 接入。'),
+    AudioLessonPlayer(lesson: lesson),
   ]));
+}
+
+class AudioLessonPlayer extends StatefulWidget {
+  const AudioLessonPlayer({super.key, required this.lesson});
+  final ListeningLesson lesson;
+  @override
+  State<AudioLessonPlayer> createState() => _AudioLessonPlayerState();
+}
+
+class _AudioLessonPlayerState extends State<AudioLessonPlayer> with WidgetsBindingObserver {
+  VideoPlayerController? controller;
+  bool loading = false, failed = false;
+  double speed = 1;
+  static const audioUrl = 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3';
+
+  Future<void> load() async {
+    if (loading) return;
+    setState(() { loading = true; failed = false; });
+    final previous = controller;
+    controller = null;
+    await previous?.dispose();
+    if (!mounted) return;
+    final next = VideoPlayerController.networkUrl(Uri.parse(audioUrl));
+    controller = next;
+    try {
+      await next.initialize();
+      if (!mounted || controller != next) return;
+      await next.setPlaybackSpeed(speed);
+      if (!mounted || controller != next) return;
+      setState(() => loading = false);
+    } catch (_) {
+      if (mounted && controller == next) setState(() { loading = false; failed = true; });
+    }
+  }
+
+  @override
+  void initState() { super.initState(); WidgetsBinding.instance.addObserver(this); }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) controller?.pause();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    controller?.dispose();
+    super.dispose();
+  }
+
+  String format(Duration d) {
+    final minutes = d.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final seconds = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final player = controller;
+    return Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        const Icon(Icons.graphic_eq),
+        const SizedBox(width: 8),
+        const Expanded(child: Text('听力音频')),
+        if (loading) const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+      ]),
+      if (failed) TextButton(onPressed: load, child: const Text('音频加载失败，点击重试')),
+      if (player == null || !player.value.isInitialized)
+        FilledButton.icon(onPressed: loading ? null : load, icon: const Icon(Icons.download), label: const Text('加载测试音频'))
+      else
+        ValueListenableBuilder<VideoPlayerValue>(valueListenable: player, builder: (context, value, _) => Column(children: [
+          Slider(value: value.position.inMilliseconds.clamp(0, value.duration.inMilliseconds).toDouble(), max: value.duration.inMilliseconds > 0 ? value.duration.inMilliseconds.toDouble() : 1, onChanged: (v) => player.seekTo(Duration(milliseconds: v.round()))),
+          Row(children: [
+            IconButton(tooltip: value.isPlaying ? '暂停音频' : '播放音频', onPressed: () => value.isPlaying ? player.pause() : player.play(), icon: Icon(value.isPlaying ? Icons.pause_circle : Icons.play_circle, size: 34)),
+            Text('${format(value.position)} / ${format(value.duration)}'),
+            const Spacer(),
+            DropdownButton<double>(value: speed, items: [0.5, 0.75, 1.0, 1.25, 1.5, 2.0].map((v) => DropdownMenuItem(value: v, child: Text('${v}x'))).toList(), onChanged: (v) { if (v != null) { setState(() => speed = v); player.setPlaybackSpeed(v); } }),
+          ]),
+          if (value.hasError) TextButton(onPressed: load, child: const Text('播放出错，重试')),
+        ])),
+      const Text('当前为公共测试音频，正式听力课程音频待接入。', style: TextStyle(fontSize: 12)),
+    ])));
+  }
 }
