@@ -6,6 +6,15 @@ import 'package:engfun/video.dart';
 import 'package:flutter/material.dart';
 
 void main() {
+  test('subtitle cues contain bilingual text and ordered timestamps', () {
+    expect(demoSubtitles, isNotEmpty);
+    for (var i = 0; i < demoSubtitles.length; i++) {
+      expect(demoSubtitles[i].english, isNotEmpty);
+      expect(demoSubtitles[i].chinese, isNotEmpty);
+      expect(demoSubtitles[i].end, greaterThan(demoSubtitles[i].start));
+      if (i > 0) expect(demoSubtitles[i].start, greaterThanOrEqualTo(demoSubtitles[i - 1].end));
+    }
+  });
   testWidgets('video filters and opens lesson', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: VideoPage()));
     expect(find.text('Life Beyond Earth'), findsOneWidget);
