@@ -27,15 +27,15 @@ class Shell extends StatefulWidget {
 class _ShellState extends State<Shell> {
   int index = 0;
   late final Future<List<Course>> courses = widget.repository.recommendations();
-  static const labels = ['首页', '学习', 'AI口语', '词汇', '我的'];
-  static const features = ['视频精听', '每日时文', 'AI口语', '智能词汇', '听力训练', '语法课堂'];
-  static const icons = [Icons.play_circle_outline, Icons.article_outlined, Icons.mic_none, Icons.menu_book, Icons.headphones, Icons.school_outlined];
+  static const labels = ['首页', '学习', '发现', '我的'];
+  static const features = ['视频精听', '每日时文', 'AI口语', '智能词汇', '语法课堂', '听力训练', '学习计划', '更多'];
+  static const icons = [Icons.play_circle_outline, Icons.article_outlined, Icons.mic_none, Icons.menu_book, Icons.school_outlined, Icons.headphones, Icons.track_changes, Icons.grid_view_rounded];
 
   void openFeature(String name) => Navigator.of(context).push(MaterialPageRoute<void>(
     builder: (_) => name == '每日时文' ? const ReadingPage() : Scaffold(appBar: AppBar(title: Text(name)), body: const Center(child: Text('功能建设中 · 暂未接入服务'))),
   ));
 
-  static const featureColors = [Color(0xff7856df), Color(0xff2875dc), Color(0xff159e79), Color(0xffe99a26), Color(0xff8960d9), Color(0xff168ca6)];
+  static const featureColors = [Color(0xff7856df), Color(0xff2875dc), Color(0xff159e79), Color(0xffe99a26), Color(0xff2875dc), Color(0xff8960d9), Color(0xffdf6464), Color(0xff2875dc)];
 
   Widget section(String title, String feature, List<Course> items) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -84,25 +84,21 @@ class _ShellState extends State<Shell> {
         child: Stack(children: [
           const Positioned.fill(child: CustomPaint(painter: _LandscapePainter())),
           Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text("TODAY'S LEARNING", style: TextStyle(color: Colors.white70, letterSpacing: 1)),
+            const Text("DAILY ENGLISH", style: TextStyle(color: Colors.white70, letterSpacing: 1)),
             const SizedBox(height: 8),
-            const Text('开启今日英语学习', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
+            const Text('Today’s Reading', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
-            const Text('阅读 · 听力 · 口语 · 词汇', style: TextStyle(color: Colors.white)),
+            const Text('Read · Learn · Think', style: TextStyle(color: Colors.white)),
             const SizedBox(height: 14),
-            const LinearProgressIndicator(value: 0, color: Colors.white, backgroundColor: Colors.white24),
-            const SizedBox(height: 8),
-            const Text('今日学习计划 · 0 / 15 分钟', style: TextStyle(color: Colors.white)),
-            const SizedBox(height: 8),
             FilledButton(onPressed: () => openFeature('每日时文'), style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xff183f80)), child: const Text('今日时文 →')),
           ])),
         ]),
       ),
       const SizedBox(height: 12),
       GridView.count(
-        crossAxisCount: 3, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
-        mainAxisSpacing: 6, crossAxisSpacing: 6, childAspectRatio: 1.35,
-        children: List.generate(features.length, (i) => InkWell(
+        crossAxisCount: 4, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
+        mainAxisSpacing: 6, crossAxisSpacing: 6, childAspectRatio: 1.12,
+        children: List.generate(features.length, (i) => Material(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(16), child: InkWell(
           borderRadius: BorderRadius.circular(16),
           onTap: () => openFeature(features[i]),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -110,7 +106,7 @@ class _ShellState extends State<Shell> {
             const SizedBox(height: 8),
             Text(features[i], textAlign: TextAlign.center, style: Theme.of(context).textTheme.labelLarge),
           ]),
-        )),
+        ))),
       ),
       const SizedBox(height: 12),
       FutureBuilder<List<Course>>(
@@ -120,8 +116,7 @@ class _ShellState extends State<Shell> {
           if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
           if (snapshot.data!.isEmpty) return const Text('暂无推荐');
           return Column(children: [
-            section('每日时文', '每日时文', snapshot.data!.where((c) => c.category == '每日时文').toList()),
-            section('视频推荐', '视频精听', snapshot.data!.where((c) => c.category == '视频精听').toList()),
+            section('今日推荐', '视频精听', snapshot.data!.toList()),
           ]);
         },
       ),
@@ -135,8 +130,7 @@ class _ShellState extends State<Shell> {
     bottomNavigationBar: NavigationBar(selectedIndex: index, onDestinationSelected: (i) => setState(() => index = i), destinations: const [
       NavigationDestination(icon: Icon(Icons.home_outlined), label: '首页'),
       NavigationDestination(icon: Icon(Icons.auto_stories_outlined), label: '学习'),
-      NavigationDestination(icon: Icon(Icons.mic_none), label: 'AI口语'),
-      NavigationDestination(icon: Icon(Icons.menu_book_outlined), label: '词汇'),
+      NavigationDestination(icon: Icon(Icons.explore_outlined), label: '发现'),
       NavigationDestination(icon: Icon(Icons.person_outline), label: '我的'),
     ]),
   );
