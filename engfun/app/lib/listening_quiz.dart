@@ -1,0 +1,64 @@
+import 'package:flutter/material.dart';
+import 'listening.dart';
+
+class ListeningQuestion {
+  const ListeningQuestion(this.prompt, this.options, this.answerIndex, this.explanation);
+  final String prompt, explanation;
+  final List<String> options;
+  final int answerIndex;
+}
+
+const listeningQuestionBank = <String, List<ListeningQuestion>>{
+  'At the Coffee Shop': [
+    ListeningQuestion('What would the customer like?', ['A cup of coffee', 'A glass of water', 'A sandwich', 'A cup of tea'], 0, 'The customer orders a cup of coffee.'),
+    ListeningQuestion('How would the customer like the coffee?', ['Without milk', 'With milk', 'Iced', 'Very hot'], 1, 'The customer asks for milk.'),
+    ListeningQuestion('Where does the conversation take place?', ['At a station', 'At a school', 'At a coffee shop', 'At a hotel'], 2, 'The conversation is at a coffee shop.'),
+  ],
+  'A Trip to the Museum': [
+    ListeningQuestion('Where are the speakers going?', ['A museum', 'A library', 'A cinema', 'A park'], 0, 'They are planning a museum visit.'),
+    ListeningQuestion('What are they discussing?', ['A meal', 'Directions and tickets', 'A sports game', 'A new job'], 1, 'They discuss how to get there and tickets.'),
+  ],
+  'How Rainforests Work': [
+    ListeningQuestion('What is the main topic?', ['Deserts', 'Ocean currents', 'Rainforest ecosystems', 'Space travel'], 2, 'The lesson introduces rainforest ecosystems.'),
+  ],
+};
+
+class ListeningQuizPage extends StatefulWidget {
+  const ListeningQuizPage({super.key, required this.lesson});
+  final ListeningLesson lesson;
+  @override
+  State<ListeningQuizPage> createState() => _ListeningQuizPageState();
+}
+
+class _ListeningQuizPageState extends State<ListeningQuizPage> {
+  int index = 0, selected = -1, score = 0;
+  bool submitted = false;
+  late final List<ListeningQuestion> questions = listeningQuestionBank[widget.lesson.title] ?? const [
+    ListeningQuestion('What is the best listening strategy?', ['Listen for key information', 'Ignore the speaker', 'Skip every sentence', 'Do not check details'], 0, 'Focus on key information and supporting details.'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    if (index >= questions.length) {
+      return Scaffold(appBar: AppBar(title: const Text('练习结果')), body: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Text('得分：$score / ${questions.length}', style: Theme.of(context).textTheme.headlineMedium),
+        Text('正确率：${(score / questions.length * 100).round()}%'),
+        FilledButton(onPressed: () => Navigator.pop(context), child: const Text('完成')),
+      ])));
+    }
+    final q = questions[index];
+    return Scaffold(appBar: AppBar(title: Text('听力练习 ${index + 1} / ${questions.length}')), body: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text(widget.lesson.title, style: Theme.of(context).textTheme.titleMedium),
+      const SizedBox(height: 20),
+      Text(q.prompt, style: Theme.of(context).textTheme.headlineSmall),
+      const SizedBox(height: 16),
+      for (var i = 0; i < q.options.length; i++) Card(color: submitted && i == q.answerIndex ? Theme.of(context).colorScheme.primaryContainer : null, child: ListTile(title: Text(q.options[i]), leading: Icon(selected == i ? Icons.radio_button_checked : Icons.radio_button_unchecked), onTap: submitted ? null : () => setState(() => selected = i))),
+      if (submitted) Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: Text('${selected == q.answerIndex ? '回答正确' : '回答错误'} · ${q.explanation}')),
+      const Spacer(),
+      FilledButton(onPressed: selected < 0 ? null : () => setState(() {
+        if (!submitted) { submitted = true; if (selected == q.answerIndex) score++; }
+        else { index++; selected = -1; submitted = false; }
+      }), child: Text(submitted ? (index + 1 == questions.length ? '查看结果' : '下一题') : '提交答案')),
+    ])));
+  }
+}

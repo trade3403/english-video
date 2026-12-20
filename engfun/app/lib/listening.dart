@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
+import 'listening_quiz.dart';
 
 class ListeningLesson {
   const ListeningLesson({required this.title, required this.translation, required this.category, required this.level, required this.duration, required this.description});
@@ -71,6 +72,8 @@ class ListeningDetailPage extends StatelessWidget {
     Text(lesson.description),
     const Divider(),
     AudioLessonPlayer(lesson: lesson),
+    const SizedBox(height: 16),
+    FilledButton.icon(onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ListeningQuizPage(lesson: lesson))), icon: const Icon(Icons.quiz), label: const Text('开始听力理解练习')),
   ]));
 }
 
