@@ -165,7 +165,7 @@ class VideoStudyPage extends StatelessWidget {
     for (final word in store.favorites) ListTile(title: Text(word), subtitle: Text(store.lookup(word) ?? '')),
     const Divider(),
     const Text('听力统计'),
-    Text('答题 ${store.listeningAttempts} 题 · 正确 ${store.listeningCorrect} 题 · 正确率 ${(listeningAccuracy * 100).toStringAsFixed(0)}%'),
+    Text('答题 ${store.listeningAttempts} 题 · 正确 ${store.listeningCorrect} 题 · 正确率 ${(store.listeningAccuracy * 100).toStringAsFixed(0)}%'),
     const Text('错题记录'),
     if (store.listeningWrongAnswers.isEmpty) const Text('暂无错题'),
     for (final entry in store.listeningWrongAnswers.entries) ListTile(title: Text(entry.key.split('::').last), subtitle: Text('错误次数：${entry.value}')),
