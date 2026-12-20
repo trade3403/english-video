@@ -14,7 +14,7 @@ void main() {
     expect(find.text('Life Beyond Earth'), findsNothing);
     await tester.tap(find.text('A Morning in London'));
     await tester.pumpAndSettle();
-    expect(find.text('播放器待接入'), findsOneWidget);
+    expect(find.text('加载测试视频'), findsOneWidget);
   });
   testWidgets('reading toggles translation', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: ReadingPage()));

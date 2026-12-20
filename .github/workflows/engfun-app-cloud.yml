@@ -29,6 +29,12 @@ jobs:
           path: ${{ runner.temp }}/build-bundle
           key: engfun-flutter-3.29.3-build-deps-v1
           fail-on-cache-miss: true
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/plugin-pub
+            ${{ runner.temp }}/plugin-gradle
+          key: engfun-video-plugin-v1-${{ hashFiles('engfun/app/pubspec.yaml') }}
       - name: Analyze test and build
         shell: bash
         run: |
@@ -42,7 +48,10 @@ jobs:
           tar -xzf build-bundle/gradle.tar.gz -C gradle-cache
           tar -xzf build-bundle/pub.tar.gz -C pub-cache
           export JAVA_HOME="$RUNNER_TEMP/java" ANDROID_HOME="$RUNNER_TEMP/android" ANDROID_SDK_ROOT="$RUNNER_TEMP/android"
-          export GRADLE_USER_HOME="$RUNNER_TEMP/gradle-cache" PUB_CACHE="$RUNNER_TEMP/pub-cache"
+          mkdir -p "$RUNNER_TEMP/plugin-pub" "$RUNNER_TEMP/plugin-gradle"
+          cp -an "$RUNNER_TEMP/pub-cache/." "$RUNNER_TEMP/plugin-pub/"
+          cp -an "$RUNNER_TEMP/gradle-cache/." "$RUNNER_TEMP/plugin-gradle/"
+          export GRADLE_USER_HOME="$RUNNER_TEMP/plugin-gradle" PUB_CACHE="$RUNNER_TEMP/plugin-pub"
           export PATH="$RUNNER_TEMP/flutter/bin:$JAVA_HOME/bin:$PATH"
           flutter config --no-analytics
           flutter config --android-sdk "$ANDROID_HOME"
@@ -52,7 +61,8 @@ jobs:
           cp -r "$GITHUB_WORKSPACE/engfun/app/lib/." "$RUNNER_TEMP/app/lib/"
           cp -r "$GITHUB_WORKSPACE/engfun/app/test/." "$RUNNER_TEMP/app/test/"
           cd "$RUNNER_TEMP/app"
-          flutter pub get --offline
+          sed -i '/<application/i\    <uses-permission android:name="android.permission.INTERNET" />' android/app/src/main/AndroidManifest.xml
+          flutter pub get
           flutter analyze
           flutter test
           mkdir -p "$RUNNER_TEMP/engfun-fonts"
@@ -114,6 +124,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          remote_head=$(git ls-remote origin refs/heads/engfun-sdk | cut -f1)
+          if [ "$remote_head" != "$GITHUB_SHA" ]; then echo 'Skip stale screenshots'; exit 0; fi
           mkdir -p engfun/docs/screenshots
           cp "$RUNNER_TEMP"/engfun-screenshots/*.png engfun/docs/screenshots/
           git config user.name "github-actions[bot]"

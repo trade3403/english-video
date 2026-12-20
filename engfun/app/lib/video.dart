@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
 
 class VideoLesson {
   const VideoLesson(this.title, this.translation, this.category, this.level, this.duration);
@@ -23,7 +24,7 @@ class _VideoPageState extends State<VideoPage> {
   Widget build(BuildContext context) {
     final items = sampleVideos.where((v) => (category == '全部' || v.category == category) && (level == '全部' || v.level == level)).toList();
     return Scaffold(appBar: AppBar(title: const Text('视频精听')), body: ListView(padding: const EdgeInsets.all(16), children: [
-      const Text('示例课程 · 暂未接入视频源'),
+      const Text('示例课程 · 使用独立测试视频'),
       const SizedBox(height: 12),
       Wrap(spacing: 8, children: ['全部', '科技', '生活'].map((v) => ChoiceChip(label: Text(v), selected: category == v, onSelected: (_) => setState(() => category = v))).toList()),
       Row(children: [
@@ -41,20 +42,86 @@ class _VideoPageState extends State<VideoPage> {
   }
 }
 
-class VideoDetail extends StatelessWidget {
+class VideoDetail extends StatefulWidget {
   const VideoDetail({super.key, required this.lesson});
   final VideoLesson lesson;
   @override
-  Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text('视频课程')), body: ListView(padding: const EdgeInsets.all(16), children: [
-    AspectRatio(aspectRatio: 16/9, child: Container(decoration: BoxDecoration(color: Colors.black87, borderRadius: BorderRadius.circular(16)), child: const Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-      Icon(Icons.play_circle_outline, color: Colors.white, size: 56),
-      Text('播放器待接入', style: TextStyle(color: Colors.white)),
-    ])))),
-    const SizedBox(height: 16),
-    Text(lesson.title, style: Theme.of(context).textTheme.headlineSmall),
-    Text(lesson.translation),
-    Text('${lesson.level} · ${lesson.duration} · 示例课程'),
-    const Divider(),
-    const Text('双语字幕与逐句精听将在后续阶段接入。'),
-  ]));
+  State<VideoDetail> createState() => _VideoDetailState();
+}
+
+class _VideoDetailState extends State<VideoDetail> with WidgetsBindingObserver {
+  VideoPlayerController? controller;
+  bool loading = false, failed = false;
+  double speed = 1;
+  static const demoUrl = 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4';
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  Future<void> load() async {
+    if (loading) return;
+    setState(() { loading = true; failed = false; });
+    final old = controller;
+    controller = null;
+    await old?.dispose();
+    if (!mounted) return;
+    final next = VideoPlayerController.networkUrl(Uri.parse(demoUrl));
+    controller = next;
+    try {
+      await next.initialize();
+      if (!mounted || controller != next) return;
+      await next.setPlaybackSpeed(speed);
+      if (!mounted || controller != next) return;
+      setState(() => loading = false);
+    } catch (_) {
+      if (mounted && controller == next) setState(() { loading = false; failed = true; });
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) controller?.pause();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    controller?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final lesson = widget.lesson;
+    final player = controller;
+    return Scaffold(appBar: AppBar(title: const Text('视频课程')), body: ListView(padding: const EdgeInsets.all(16), children: [
+      AspectRatio(aspectRatio: 16/9, child: Container(decoration: BoxDecoration(color: Colors.black87, borderRadius: BorderRadius.circular(16)), child: ClipRRect(borderRadius: BorderRadius.circular(16), child:
+        loading ? const Center(child: CircularProgressIndicator()) :
+        failed ? Center(child: TextButton(onPressed: load, child: const Text('加载失败，重试', style: TextStyle(color: Colors.white)))) :
+        player != null && player.value.isInitialized ? Center(child: AspectRatio(aspectRatio: player.value.aspectRatio, child: VideoPlayer(player))) :
+        Center(child: FilledButton.icon(onPressed: load, icon: const Icon(Icons.play_arrow), label: const Text('加载测试视频'))),
+      ))),
+      if (!loading && !failed && player != null && player.value.isInitialized)
+        ValueListenableBuilder<VideoPlayerValue>(valueListenable: player, builder: (context, value, _) => Column(children: [
+          if (value.hasError) TextButton(onPressed: load, child: const Text('播放失败，重试')),
+          Slider(value: value.position.inMilliseconds.clamp(0, value.duration.inMilliseconds).toDouble(), max: value.duration.inMilliseconds > 0 ? value.duration.inMilliseconds.toDouble() : 1, onChanged: (v) => player.seekTo(Duration(milliseconds: v.round()))),
+          Row(children: [
+            IconButton(tooltip: value.isPlaying ? '暂停' : '播放', icon: Icon(value.isPlaying ? Icons.pause : Icons.play_arrow), onPressed: () => value.isPlaying ? player.pause() : player.play()),
+            Text('${value.position.inSeconds}s / ${value.duration.inSeconds}s'),
+            const Spacer(),
+            DropdownButton<double>(value: speed, items: [0.5, 0.75, 1.0, 1.25, 1.5, 2.0].map((v) => DropdownMenuItem(value: v, child: Text('${v}x'))).toList(), onChanged: (v) { if (v != null) { setState(() => speed = v); player.setPlaybackSpeed(v); } }),
+          ]),
+        ])),
+      const SizedBox(height: 16),
+      Text(lesson.title, style: Theme.of(context).textTheme.headlineSmall),
+      Text(lesson.translation),
+      Text('${lesson.level} · ${lesson.duration} · 示例课程'),
+      const Text('测试视频与课程内容无关，仅用于播放器验证。'),
+      const Divider(),
+      const Text('双语字幕与逐句精听将在后续阶段接入。'),
+    ]));
+  }
 }
