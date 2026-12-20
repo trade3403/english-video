@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'video_study.dart';
+import 'vocabulary_review.dart';
 
 class VocabularyEntry {
   const VocabularyEntry(this.word, this.phonetic, this.part, this.meaning, this.example, this.translation, this.level);
@@ -34,6 +35,7 @@ class _VocabularyPageState extends State<VocabularyPage> {
     return ListView(padding: const EdgeInsets.all(16), children: [
       Text('智能词汇', style: Theme.of(context).textTheme.headlineSmall),
       const Text('本地示例词库 · 暂未连接在线词典'),
+      ListTile(leading: const Icon(Icons.auto_awesome), title: const Text('开始智能复习'), subtitle: Text('${videoStudy.dueWords().length} 个单词待复习'), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => VocabularyReviewPage(store: videoStudy)))),
       const SizedBox(height: 12),
       TextField(onChanged: (value) => setState(() => query = value), decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: '搜索英文或中文', border: OutlineInputBorder())),
       const SizedBox(height: 12),
