@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
 import 'subtitles.dart';
+import 'sentence_repeat.dart';
 export 'subtitles.dart' show demoSubtitles, SubtitleCue;
 
 class VideoLesson {
@@ -56,6 +58,46 @@ class _VideoDetailState extends State<VideoDetail> with WidgetsBindingObserver {
   VideoPlayerController? controller;
   bool loading = false, failed = false;
   double speed = 1;
+  final repeat = SentenceRepeat();
+  bool busy = false;
+  int generation = 0;
+  int gap = 0;
+  List<SubtitleCue> get available => demoSubtitles.where((c) => c.start < (controller?.value.duration ?? Duration.zero)).toList();
+
+  void cancelRepeat() { generation++; repeat.stop(); }
+
+  Future<void> startSentence(int index) async {
+    final p = controller;
+    if (busy || p == null || !p.value.isInitialized || index < 0 || index >= available.length) return;
+    final token = ++generation;
+    setState(() { repeat.start(index); busy = true; });
+    try {
+      await p.pause();
+      await p.seekTo(available[index].start);
+      if (mounted && token == generation) await p.play();
+    } finally { if (mounted) setState(() => busy = false); }
+  }
+
+  Future<void> tick() async {
+    final p = controller;
+    if (!mounted || busy || !repeat.active || p == null || repeat.index >= available.length) return;
+    final cue = available[repeat.index];
+    final end = cue.end < p.value.duration ? cue.end : p.value.duration;
+    if (p.value.position < end) return;
+    final token = generation;
+    setState(() => busy = true);
+    try {
+      await p.pause();
+      if (!mounted || token != generation) return;
+      final again = repeat.finish();
+      if (again) {
+        await Future<void>.delayed(Duration(seconds: gap));
+        if (!mounted || token != generation) return;
+        await p.seekTo(cue.start);
+        if (mounted && token == generation) await p.play();
+      }
+    } finally { if (mounted) setState(() => busy = false); }
+  }
   SubtitleMode subtitleMode = SubtitleMode.bilingual;
   static const demoUrl = 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4';
 
@@ -68,7 +110,9 @@ class _VideoDetailState extends State<VideoDetail> with WidgetsBindingObserver {
   Future<void> load() async {
     if (loading) return;
     setState(() { loading = true; failed = false; });
+    cancelRepeat();
     final old = controller;
+    old?.removeListener(tick);
     controller = null;
     await old?.dispose();
     if (!mounted) return;
@@ -79,6 +123,7 @@ class _VideoDetailState extends State<VideoDetail> with WidgetsBindingObserver {
       if (!mounted || controller != next) return;
       await next.setPlaybackSpeed(speed);
       if (!mounted || controller != next) return;
+      next.addListener(tick);
       setState(() => loading = false);
     } catch (_) {
       if (mounted && controller == next) setState(() { loading = false; failed = true; });
@@ -87,12 +132,14 @@ class _VideoDetailState extends State<VideoDetail> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed) controller?.pause();
+    if (state != AppLifecycleState.resumed) { cancelRepeat(); controller?.pause(); }
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    cancelRepeat();
+    controller?.removeListener(tick);
     controller?.dispose();
     super.dispose();
   }
@@ -111,14 +158,30 @@ class _VideoDetailState extends State<VideoDetail> with WidgetsBindingObserver {
       if (!loading && !failed && player != null && player.value.isInitialized)
         ValueListenableBuilder<VideoPlayerValue>(valueListenable: player, builder: (context, value, _) => Column(children: [
           if (value.hasError) TextButton(onPressed: load, child: const Text('播放失败，重试')),
-          Slider(value: value.position.inMilliseconds.clamp(0, value.duration.inMilliseconds).toDouble(), max: value.duration.inMilliseconds > 0 ? value.duration.inMilliseconds.toDouble() : 1, onChanged: (v) => player.seekTo(Duration(milliseconds: v.round()))),
+          Slider(value: value.position.inMilliseconds.clamp(0, value.duration.inMilliseconds).toDouble(), max: value.duration.inMilliseconds > 0 ? value.duration.inMilliseconds.toDouble() : 1, onChanged: busy ? null : (v) { setState(cancelRepeat); player.seekTo(Duration(milliseconds: v.round())); }),
           Row(children: [
-            IconButton(tooltip: value.isPlaying ? '暂停' : '播放', icon: Icon(value.isPlaying ? Icons.pause : Icons.play_arrow), onPressed: () => value.isPlaying ? player.pause() : player.play()),
+            IconButton(tooltip: value.isPlaying ? '暂停' : '播放', icon: Icon(value.isPlaying ? Icons.pause : Icons.play_arrow), onPressed: () { setState(cancelRepeat); if (value.isPlaying || busy) { player.pause(); } else { player.play(); } }),
             Text('${value.position.inSeconds}s / ${value.duration.inSeconds}s'),
             const Spacer(),
             DropdownButton<double>(value: speed, items: [0.5, 0.75, 1.0, 1.25, 1.5, 2.0].map((v) => DropdownMenuItem(value: v, child: Text('${v}x'))).toList(), onChanged: (v) { if (v != null) { setState(() => speed = v); player.setPlaybackSpeed(v); } }),
           ]),
         ])),
+      if (!loading && !failed && player != null && player.value.isInitialized && available.isNotEmpty)
+        Card(child: Padding(padding: const EdgeInsets.all(12), child: Column(children: [
+          Text('逐句精听 · 第${repeat.index + 1}句 / ${available.length}'),
+          Wrap(spacing: 8, children: [
+            IconButton(tooltip: '上一句', onPressed: busy || repeat.index == 0 ? null : () => startSentence(repeat.index - 1), icon: const Icon(Icons.skip_previous)),
+            FilledButton(onPressed: busy ? null : () => startSentence(repeat.index), child: const Text('逐句播放')),
+            IconButton(tooltip: '下一句', onPressed: busy || repeat.index + 1 >= available.length ? null : () => startSentence(repeat.index + 1), icon: const Icon(Icons.skip_next)),
+            TextButton(onPressed: () { setState(cancelRepeat); player.pause(); }, child: const Text('停止精听')),
+          ]),
+          Wrap(spacing: 12, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            const Text('循环次数'),
+            DropdownButton<int>(value: repeat.limit, items: [1, 3, 5, 0].map((n) => DropdownMenuItem(value: n, child: Text(n == 0 ? '无限' : '${n}次'))).toList(), onChanged: repeat.active || busy ? null : (n) => setState(() => repeat.limit = n!)),
+            const Text('停顿'),
+            DropdownButton<int>(value: gap, items: [0, 2, 5].map((n) => DropdownMenuItem(value: n, child: Text('${n}秒'))).toList(), onChanged: repeat.active || busy ? null : (n) => setState(() => gap = n!)),
+          ]),
+        ]))),
       const SizedBox(height: 16),
       Text(lesson.title, style: Theme.of(context).textTheme.headlineSmall),
       Text(lesson.translation),
@@ -131,7 +194,7 @@ class _VideoDetailState extends State<VideoDetail> with WidgetsBindingObserver {
       ]),
       const Text('演示字幕与测试视频无关，正式课程字幕待接入。'),
       if (player != null && player.value.isInitialized && !loading && !failed)
-        ValueListenableBuilder<VideoPlayerValue>(valueListenable: player, builder: (context, value, _) => SubtitlePanel(cues: demoSubtitles, position: value.position, mode: subtitleMode, onSeek: (position) => player.seekTo(position > value.duration ? value.duration : position)))
+        ValueListenableBuilder<VideoPlayerValue>(valueListenable: player, builder: (context, value, _) => SubtitlePanel(cues: demoSubtitles, position: value.position, mode: subtitleMode, onSeek: busy ? null : (position) { setState(cancelRepeat); player.seekTo(position > value.duration ? value.duration : position); }))
       else SubtitlePanel(cues: demoSubtitles, position: Duration.zero, mode: subtitleMode),
     ]));
   }
