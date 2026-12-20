@@ -5,3 +5,5 @@ Repository english-video, branch engfun-sdk, app engfun/app. Public source, no s
 F02 accepted: CI 50590160953, commit 650be21572f9ffd368e6ee275dc4962e1ab37376. Home goal and tool grid updated. Next F03 bilingual mock reading. APK release delivery still pending.
 
 F03 accepted (50595285117); mock bilingual reading, translation toggle and vocabulary dialog. Screenshot CI 50595868940 passed; screenshots under engfun/docs/screenshots, commit b5ee7ab. No artifact uploads. Next F04 video learning; device testing pending.
+
+2026-12-20: Screenshot font fix CI 50596274945 passed; commit 4850ab58873a006fd51189ce4eb7266e75ba75e8, PNG commit e8a36d4. Analyze clean, 2 functional tests and 1 capture test passed, APK built. Visual review pending; no artifacts.
