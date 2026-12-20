@@ -10,7 +10,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Hello, my name is Alex'), findsOneWidget);
     expect(find.textContaining('Tell me more about yourself'), findsOneWidget);
-    await tester.tap(find.text('Order a coffee'));
+    final coffeePrompt = find.text('Order a coffee');
+    await tester.ensureVisible(coffeePrompt);
+    await tester.tap(coffeePrompt);
+    await tester.pump();
     await tester.pumpAndSettle();
     expect(find.textContaining('How would you like your coffee?'), findsOneWidget);
     expect(find.byTooltip('语音输入'), findsOneWidget);
