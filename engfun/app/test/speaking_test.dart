@@ -13,7 +13,7 @@ class FakeSpeakingService implements SpeakingService {
 
 void main() {
   testWidgets('speaking page sends text and shows reply', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: SpeakingPage(service: FakeSpeakingService())));
+    await tester.pumpWidget(MaterialApp(home: SpeakingPage(service: FakeSpeakingService())));
     await tester.enterText(find.byType(TextField), 'Hello, my name is Alex');
     await tester.tap(find.byIcon(Icons.send));
     await tester.pumpAndSettle();
