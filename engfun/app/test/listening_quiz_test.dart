@@ -18,8 +18,13 @@ void main() {
     const lesson = ListeningLesson(title: 'At the Coffee Shop', translation: '在咖啡店', category: '日常生活', level: 'A2', duration: '03:20', description: 'Demo');
     await tester.pumpWidget(const MaterialApp(home: ListeningQuizPage(lesson: lesson)));
     expect(find.text('What would the customer like?'), findsOneWidget);
-    await tester.tap(find.text('A cup of coffee'));
-    await tester.tap(find.text('提交答案'));
+    final answer = find.text('A cup of coffee');
+    await tester.ensureVisible(answer);
+    await tester.tap(answer);
+    await tester.pump();
+    final submit = find.text('提交答案');
+    await tester.ensureVisible(submit);
+    await tester.tap(submit);
     await tester.pumpAndSettle();
     expect(find.textContaining('回答正确'), findsOneWidget);
     await tester.tap(find.text('下一题'));
