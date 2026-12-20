@@ -5,3 +5,5 @@ F01 scaffold accepted; F02 home UI; F03 bilingual reading; F04 video and subtitl
 F02 cloud acceptance completed (50590160953). Next F03 bilingual reading.
 
 F03 accepted (50595285117). Next F04 video learning. Home screenshot capture passed (50595868940).
+
+2026-12-20: F02.1 home layout revision CI 50597043271 succeeded, source a4ffc87adff60be72b801767cc1f1d91d76cdaee, screenshots 3a1f038. Analyze clean, 2 functional tests and 1 capture test passed, Gradle 55.5s, APK 84M. Photo assets and visual acceptance pending; search/notification placeholders. No artifacts. Next refine home imagery then F04.
