@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
 import 'subtitles.dart';
+import 'video_study.dart';
 import 'sentence_repeat.dart';
 export 'subtitles.dart' show demoSubtitles, SubtitleCue;
 
@@ -28,7 +29,7 @@ class _VideoPageState extends State<VideoPage> {
   @override
   Widget build(BuildContext context) {
     final items = sampleVideos.where((v) => (category == '全部' || v.category == category) && (level == '全部' || v.level == level)).toList();
-    return Scaffold(appBar: AppBar(title: const Text('视频精听')), body: ListView(padding: const EdgeInsets.all(16), children: [
+    return Scaffold(appBar: AppBar(title: const Text('视频精听'), actions: [IconButton(tooltip: '学习记录', icon: const Icon(Icons.history), onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => VideoStudyPage(store: videoStudy))))]), body: ListView(padding: const EdgeInsets.all(16), children: [
       const Text('示例课程 · 使用独立测试视频'),
       const SizedBox(height: 12),
       Wrap(spacing: 8, children: ['全部', '科技', '生活'].map((v) => ChoiceChip(label: Text(v), selected: category == v, onSelected: (_) => setState(() => category = v))).toList()),
@@ -122,6 +123,8 @@ class _VideoDetailState extends State<VideoDetail> with WidgetsBindingObserver {
       await next.initialize();
       if (!mounted || controller != next) return;
       await next.setPlaybackSpeed(speed);
+      final saved = videoStudy.history[widget.lesson.title];
+      if (saved != null && saved < next.value.duration) await next.seekTo(saved);
       if (!mounted || controller != next) return;
       next.addListener(tick);
       setState(() => loading = false);
@@ -139,6 +142,8 @@ class _VideoDetailState extends State<VideoDetail> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     cancelRepeat();
+    final p = controller;
+    if (p != null && p.value.isInitialized) videoStudy.record(widget.lesson.title, p.value.position);
     controller?.removeListener(tick);
     controller?.dispose();
     super.dispose();
@@ -194,8 +199,8 @@ class _VideoDetailState extends State<VideoDetail> with WidgetsBindingObserver {
       ]),
       const Text('演示字幕与测试视频无关，正式课程字幕待接入。'),
       if (player != null && player.value.isInitialized && !loading && !failed)
-        ValueListenableBuilder<VideoPlayerValue>(valueListenable: player, builder: (context, value, _) => SubtitlePanel(cues: demoSubtitles, position: value.position, mode: subtitleMode, onSeek: busy ? null : (position) { setState(cancelRepeat); player.seekTo(position > value.duration ? value.duration : position); }))
-      else SubtitlePanel(cues: demoSubtitles, position: Duration.zero, mode: subtitleMode),
+        ValueListenableBuilder<VideoPlayerValue>(valueListenable: player, builder: (context, value, _) => SubtitlePanel(cues: demoSubtitles, position: value.position, mode: subtitleMode, onWord: (word) { setState(cancelRepeat); player.pause(); showWordLookup(context, word, videoStudy); }, onSeek: busy ? null : (position) { setState(cancelRepeat); player.seekTo(position > value.duration ? value.duration : position); }))
+      else SubtitlePanel(cues: demoSubtitles, position: Duration.zero, mode: subtitleMode, onWord: (word) => showWordLookup(context, word, videoStudy)),
     ]));
   }
 }

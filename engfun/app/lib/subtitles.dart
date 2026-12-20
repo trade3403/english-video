@@ -24,11 +24,12 @@ const demoCues = demoSubtitles;
 int activeCueIndex(List<SubtitleCue> cues, Duration position) => cues.indexWhere((cue) => cue.contains(position));
 
 class SubtitlePanel extends StatelessWidget {
-  const SubtitlePanel({super.key, required this.cues, required this.position, required this.mode, this.onSeek});
+  const SubtitlePanel({super.key, required this.cues, required this.position, required this.mode, this.onSeek, this.onWord});
   final List<SubtitleCue> cues;
   final Duration position;
   final SubtitleMode mode;
   final ValueChanged<Duration>? onSeek;
+  final ValueChanged<String>? onWord;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +43,7 @@ class SubtitlePanel extends StatelessWidget {
           child: ListTile(
             selected: i == active,
             leading: Text('${cues[i].start.inSeconds}s'),
-            title: Text(mode == SubtitleMode.chinese ? cues[i].chinese : cues[i].english),
+            title: mode == SubtitleMode.chinese || onWord == null ? Text(mode == SubtitleMode.chinese ? cues[i].chinese : cues[i].english) : Wrap(spacing: 4, children: [for (final word in cues[i].english.split(' ')) GestureDetector(onTap: () => onWord!(word.replaceAll(RegExp(r'[^a-zA-Z]'), '')), child: Text(word, style: const TextStyle(decoration: TextDecoration.underline)))]),
             subtitle: mode == SubtitleMode.bilingual ? Text(cues[i].chinese) : null,
             trailing: onSeek == null ? null : const Icon(Icons.play_arrow),
             onTap: onSeek == null ? null : () => onSeek!(cues[i].start),
