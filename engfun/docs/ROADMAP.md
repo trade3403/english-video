@@ -27,3 +27,5 @@ F03 accepted (50595285117). Next F04 video learning. Home screenshot capture pas
 2026-12-20: F05.2 local persistence CI 50607808267 passed, fix commit f33e1f1adb9a151734e7e2b519e4bacf5e577bea. Analyze clean, 14 tests and 1 capture test passed, APK build succeeded after Gradle retries; SharedPreferences favorites/history restore implemented. No artifacts. Next F05.3 shared vocabulary favorites across reading/video.
 
 2026-12-20: F05.3 cross-module favorites CI 50609858258 passed, fix commit 6c7bc3394bcd055337c050fda5ebddd3f728e8ac. Analyze clean, 15 tests and 1 screenshot test passed, Gradle 54.5s, APK 90M. Reading vocabulary and video subtitles use shared persistent favorites. Example dictionary only; external dictionary/cloud sync pending. Next F05.4 spaced review and memory scheduling. No artifacts.
+
+2026-12-20: F05.4 spaced review CI 50611022614 passed, commit 5eb4402f317bf17e0c988add9cb8beb7b65f4848. Analyze clean, 17 tests and 1 capture test passed, Gradle 64.6s, APK 90M. Review grades and persisted due schedule accepted. Next F05.5 vocabulary quiz and learning statistics. No artifacts.
