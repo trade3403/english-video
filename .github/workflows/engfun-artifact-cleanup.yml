@@ -1,0 +1,26 @@
+name: Engfun legacy artifact cleanup
+on:
+  push:
+    branches: [engfun-sdk]
+    paths: ['.github/workflows/engfun-artifact-cleanup.yml']
+permissions:
+  actions: write
+  contents: read
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Delete verified legacy artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for id in 17349604023 17349821833 17349779530 17350167687; do
+            endpoint="repos/$GITHUB_REPOSITORY/actions/artifacts/$id"
+            metadata=$(gh api "$endpoint")
+            jq -e '.workflow_run.head_branch == "engfun-sdk" and (.name | startswith("engfun-"))' <<< "$metadata" >/dev/null
+            gh api --method DELETE "$endpoint"
+            echo "Deleted artifact $id"
+          done
