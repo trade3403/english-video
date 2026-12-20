@@ -1,9 +1,6 @@
 name: Engfun E02 Flutter SDK
 on:
-  push:
-    branches: [engfun-sdk]
-    paths:
-      - '.github/workflows/engfun-flutter-cache.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -41,9 +38,3 @@ jobs:
         with:
           path: ${{ runner.temp }}/engfun-sdk-bundle
           key: engfun-flutter-linux-x64-3.29.3-android-v1
-      - uses: actions/upload-artifact@v4
-        with:
-          name: engfun-flutter-linux-x64-3.29.3
-          path: ${{ runner.temp }}/engfun-sdk-bundle/
-          compression-level: 0
-          retention-days: 3
