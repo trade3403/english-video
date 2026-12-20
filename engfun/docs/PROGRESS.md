@@ -4,3 +4,5 @@
 Next: F02 home UI.
 
 2026-12-20: F02 accepted, commit 650be21572f9ffd368e6ee275dc4962e1ab37376, CI 50590160953. Analyze clean, 1 widget test passed, Gradle 67.6s, APK 84M, SHA256 32ac3a896bb138e75c7b0cc18c244c81f0cf0f0a458c6e4370a3c72c1150ed87. Home goal is mock; no device/UI-specific acceptance yet. Next F03.
+
+2026-12-20: F03 accepted CI 50595285117, commit 4b4bf58a7a003a6fed18a317e053a783963a1450. Screenshot CI 50595868940 passed: analyze clean, 2 widget tests and 1 capture test, Gradle 70.8s, APK 84M. PNG commit b5ee7ab. Artifact cleanup CI 50595394434 succeeded. No APK retained.
