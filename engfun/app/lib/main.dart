@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'data/repository.dart';
 import 'reading.dart';
 import 'video.dart';
+import 'vocabulary.dart';
 
 void main() => runApp(EngfunApp(repository: MockLearningRepository()));
 
@@ -33,7 +34,7 @@ class _ShellState extends State<Shell> {
   static const icons = [Icons.play_circle_outline, Icons.article_outlined, Icons.mic_none, Icons.menu_book, Icons.school_outlined, Icons.headphones, Icons.track_changes, Icons.grid_view_rounded];
 
   void openFeature(String name) => Navigator.of(context).push(MaterialPageRoute<void>(
-    builder: (_) => name == '每日时文' ? const ReadingPage() : name == '视频精听' ? const VideoPage() : Scaffold(appBar: AppBar(title: Text(name)), body: const Center(child: Text('功能建设中 · 暂未接入服务'))),
+    builder: (_) => name == '每日时文' ? const ReadingPage() : name == '视频精听' ? const VideoPage() : name == '智能词汇' ? const Scaffold(body: SafeArea(child: VocabularyPage())) : Scaffold(appBar: AppBar(title: Text(name)), body: const Center(child: Text('功能建设中 · 暂未接入服务'))),
   ));
 
   static const featureColors = [Color(0xff7856df), Color(0xff2875dc), Color(0xff159e79), Color(0xffe99a26), Color(0xff2875dc), Color(0xff8960d9), Color(0xffdf6464), Color(0xff2875dc)];
@@ -127,7 +128,7 @@ class _ShellState extends State<Shell> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: index == 0 ? const Row(children: [Icon(Icons.language, color: Color(0xff2563c9)), SizedBox(width: 8), Text('Engfun', style: TextStyle(fontWeight: FontWeight.bold))]) : Text(labels[index]), actions: index == 0 ? [IconButton(tooltip: '搜索', onPressed: () => openFeature('搜索'), icon: const Icon(Icons.search)), IconButton(tooltip: '消息', onPressed: () => openFeature('消息'), icon: const Icon(Icons.notifications_none))] : null),
-    body: index == 0 ? home() : index == 1 ? ListView(children: features.map((f) => ListTile(title: Text(f), onTap: () => openFeature(f))).toList()) : Center(child: Text('${labels[index]} · 功能建设中')),
+    body: index == 0 ? home() : index == 1 ? ListView(children: features.map((f) => ListTile(title: Text(f), onTap: () => openFeature(f))).toList()) : index == 3 ? const VocabularyPage() : Center(child: Text('${labels[index]} · 功能建设中')),
     bottomNavigationBar: NavigationBar(selectedIndex: index, onDestinationSelected: (i) => setState(() => index = i), destinations: const [
       NavigationDestination(icon: Icon(Icons.home_outlined), label: '首页'),
       NavigationDestination(icon: Icon(Icons.auto_stories_outlined), label: '学习'),
