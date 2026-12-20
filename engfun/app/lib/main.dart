@@ -3,8 +3,13 @@ import 'data/repository.dart';
 import 'reading.dart';
 import 'video.dart';
 import 'vocabulary.dart';
+import 'video_study.dart';
 
-void main() => runApp(EngfunApp(repository: MockLearningRepository()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await videoStudy.restore();
+  runApp(EngfunApp(repository: MockLearningRepository()));
+}
 
 class EngfunApp extends StatelessWidget {
   const EngfunApp({super.key, required this.repository});

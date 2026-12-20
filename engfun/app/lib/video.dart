@@ -135,7 +135,12 @@ class _VideoDetailState extends State<VideoDetail> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed) { cancelRepeat(); controller?.pause(); }
+    if (state != AppLifecycleState.resumed) {
+      cancelRepeat();
+      final p = controller;
+      if (p != null && p.value.isInitialized) videoStudy.record(widget.lesson.title, p.value.position);
+      p?.pause();
+    }
   }
 
   @override

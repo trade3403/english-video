@@ -1,4 +1,7 @@
+import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 const demoDictionary = <String, String>{
   'hello': '你好', 'welcome': '欢迎', 'lesson': '课程',
@@ -7,6 +10,47 @@ const demoDictionary = <String, String>{
 };
 
 class VideoStudyStore {
+  VideoStudyStore({SharedPreferences? preferences}) : _preferences = preferences;
+  SharedPreferences? _preferences;
+  Future<void> _pending = Future.value();
+  bool saveFailed = false;
+  static const storageKey = 'engfun.video.study.v1';
+
+  Future<void> restore() async {
+    try {
+      _preferences ??= await SharedPreferences.getInstance();
+      final raw = _preferences!.getString(storageKey);
+      if (raw == null) return;
+      final data = jsonDecode(raw);
+      if (data is! Map) return;
+      final words = data['favorites'];
+      final positions = data['history'];
+      if (words is List) {
+        favorites.addAll(words.whereType<String>().where((word) => lookup(word) != null));
+      }
+      if (positions is Map) {
+        for (final entry in positions.entries) {
+          if (entry.key is String && entry.value is int && (entry.value as int) >= 0) {
+            history[entry.key as String] = Duration(milliseconds: entry.value as int);
+          }
+        }
+      }
+    } catch (_) { saveFailed = true; }
+  }
+
+  void persist() {
+    final prefs = _preferences;
+    if (prefs == null) return;
+    final snapshot = jsonEncode({'favorites': favorites.toList(), 'history': history.map((key, value) => MapEntry(key, value.inMilliseconds))});
+    _pending = _pending.then((_) async {
+      try { saveFailed = !await prefs.setString(storageKey, snapshot); }
+      catch (_) { saveFailed = true; }
+    });
+    unawaited(_pending);
+  }
+
+  Future<void> flush() => _pending;
+
   final favorites = <String>{};
   final history = <String, Duration>{};
   String normalize(String word) => word.toLowerCase().trim();
@@ -14,12 +58,13 @@ class VideoStudyStore {
   bool toggle(String word) {
     final key = normalize(word);
     if (lookup(key) == null) return false;
-    if (favorites.remove(key)) return false;
+    if (favorites.remove(key)) { persist(); return false; }
     favorites.add(key);
+    persist();
     return true;
   }
   void record(String lesson, Duration position) {
-    if (position >= Duration.zero) history[lesson] = position;
+    if (position >= Duration.zero) { history[lesson] = position; persist(); }
   }
 }
 
@@ -43,7 +88,8 @@ class VideoStudyPage extends StatelessWidget {
   final VideoStudyStore store;
   @override
   Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text('视频学习记录')), body: ListView(padding: const EdgeInsets.all(16), children: [
-    const Text('本次运行记录 · 暂未持久化'),
+    const Text('本地学习记录'),
+    if (store.saveFailed) const Text('本地存储异常，部分记录可能未保存'),
     const SizedBox(height: 12),
     const Text('收藏单词'),
     if (store.favorites.isEmpty) const Text('暂无收藏'),

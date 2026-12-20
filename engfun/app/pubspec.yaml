@@ -8,6 +8,7 @@ dependencies:
   flutter:
     sdk: flutter
   video_player: 2.9.5
+  shared_preferences: 2.5.3
 dev_dependencies:
   flutter_test:
     sdk: flutter
