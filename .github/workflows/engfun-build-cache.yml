@@ -1,0 +1,68 @@
+name: Engfun E04 build dependency cache
+on:
+  push:
+    branches: [engfun-sdk]
+    paths:
+      - '.github/workflows/engfun-build-cache.yml'
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/engfun-sdk-bundle
+          key: engfun-flutter-linux-x64-3.29.3-android-v1
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/engfun-android-bundle
+          key: engfun-jdk17-android35-ndk27-linux-x64-v1
+          fail-on-cache-miss: true
+      - name: Restore toolchains and warm public sample
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          (cd engfun-sdk-bundle && sha256sum -c SHA256SUMS)
+          (cd engfun-android-bundle && sha256sum -c SHA256SUMS)
+          mkdir -p java android gradle-cache pub-cache build-bundle
+          tar -xzf engfun-sdk-bundle/flutter-linux-x64-3.29.3.tar.gz
+          tar -xzf engfun-android-bundle/jdk17.tar.gz -C java
+          tar -xzf engfun-android-bundle/android-sdk.tar.gz -C android
+          export JAVA_HOME="$RUNNER_TEMP/java"
+          export ANDROID_HOME="$RUNNER_TEMP/android" ANDROID_SDK_ROOT="$RUNNER_TEMP/android"
+          export GRADLE_USER_HOME="$RUNNER_TEMP/gradle-cache" PUB_CACHE="$RUNNER_TEMP/pub-cache"
+          export PATH="$RUNNER_TEMP/flutter/bin:$JAVA_HOME/bin:$PATH"
+          flutter config --no-analytics
+          flutter config --android-sdk "$ANDROID_HOME"
+          flutter config --jdk-dir "$JAVA_HOME"
+          flutter create --platforms=android --org com.example --project-name sdk_probe --no-pub sdk_probe
+          cd sdk_probe
+          flutter pub get
+          flutter analyze
+          flutter test
+          flutter build apk --debug
+          flutter pub get --offline
+          cd android
+          bash gradlew --offline --no-daemon assembleDebug
+          cd "$RUNNER_TEMP"
+          tar -C gradle-cache --exclude=daemon --exclude='*.lock' -czf build-bundle/gradle.tar.gz .
+          tar -C pub-cache -czf build-bundle/pub.tar.gz .
+          cp sdk_probe/pubspec.lock build-bundle/sample-pubspec.lock
+          cd build-bundle
+          sha256sum *.tar.gz sample-pubspec.lock > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          du -sh .
+      - uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/build-bundle
+          key: engfun-flutter-3.29.3-build-deps-v1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: engfun-build-deps
+          path: ${{ runner.temp }}/build-bundle/
+          compression-level: 0
+          retention-days: 3
