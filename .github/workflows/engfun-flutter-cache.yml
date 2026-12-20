@@ -1,0 +1,49 @@
+name: Engfun E02 Flutter SDK
+on:
+  push:
+    branches: [engfun-sdk]
+    paths:
+      - '.github/workflows/engfun-flutter-cache.yml'
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/cache/restore@v4
+        id: sdk
+        with:
+          path: ${{ runner.temp }}/engfun-sdk-bundle
+          key: engfun-flutter-linux-x64-3.29.3-android-v1
+      - name: Download and prepare SDK
+        if: steps.sdk.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/engfun-sdk-bundle"
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 -o flutter.tar.xz https://storage.googleapis.com/flutter_infra_release/flutter/3b2b1f2/flutter_linux_3.29.3-stable.tar.xz || curl --fail --location --retry 3 -o flutter.tar.xz https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.29.3-stable.tar.xz
+          tar -xf flutter.tar.xz
+          flutter/bin/flutter config --no-analytics
+          flutter/bin/flutter --version
+          flutter/bin/flutter precache --android
+          tar -czf engfun-sdk-bundle/flutter-linux-x64-3.29.3.tar.gz flutter
+          cd engfun-sdk-bundle
+          sha256sum flutter-linux-x64-3.29.3.tar.gz > SHA256SUMS
+      - name: Verify bundle
+        run: |
+          cd "$RUNNER_TEMP/engfun-sdk-bundle"
+          sha256sum -c SHA256SUMS
+          du -sh .
+      - uses: actions/cache/save@v4
+        if: steps.sdk.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/engfun-sdk-bundle
+          key: engfun-flutter-linux-x64-3.29.3-android-v1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: engfun-flutter-linux-x64-3.29.3
+          path: ${{ runner.temp }}/engfun-sdk-bundle/
+          compression-level: 0
+          retention-days: 3
