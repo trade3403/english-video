@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:speech_to_text/speech_to_text.dart' as stt;
 
 class SpeakingMessage {
   const SpeakingMessage({required this.text, required this.fromUser});
@@ -14,6 +15,9 @@ class SpeakingPage extends StatefulWidget {
 
 class _SpeakingPageState extends State<SpeakingPage> {
   final controller = TextEditingController();
+  final stt.SpeechToText speech = stt.SpeechToText();
+  bool speechAvailable = false, listening = false;
+  String speechStatus = '点击麦克风开始语音输入';
   final messages = <SpeakingMessage>[
     const SpeakingMessage(text: 'Hello! I’m your English practice partner. What would you like to talk about today?', fromUser: false),
   ];
@@ -27,6 +31,20 @@ class _SpeakingPageState extends State<SpeakingPage> {
     return 'Thanks for sharing! Could you add one more detail? Try using a complete English sentence.';
   }
 
+  Future<void> toggleSpeech() async {
+    if (listening) { await speech.stop(); if (mounted) setState(() { listening = false; speechStatus = '语音输入已停止'; }); return; }
+    setState(() => speechStatus = '正在请求麦克风权限…');
+    try {
+      speechAvailable = await speech.initialize(
+        onStatus: (status) { if (mounted) setState(() { listening = status == 'listening'; speechStatus = listening ? '正在聆听…' : '语音状态：$status'; }); },
+        onError: (error) { if (mounted) setState(() { listening = false; speechStatus = '语音识别不可用：' + error.errorMsg; }); },
+      );
+      if (!mounted) return;
+      if (!speechAvailable) { setState(() => speechStatus = '设备不支持语音识别或未授予麦克风权限'); return; }
+      await speech.listen(onResult: (result) { if (mounted) setState(() { controller.text = result.recognizedWords; controller.selection = TextSelection.collapsed(offset: controller.text.length); }); }, listenOptions: const stt.SpeechListenOptions(partialResults: true, cancelOnError: true, listenMode: stt.ListenMode.dictation));
+    } catch (_) { if (mounted) setState(() { listening = false; speechStatus = '无法启动语音识别，请检查麦克风权限'; }); }
+  }
+
   void send([String? value]) {
     final text = (value ?? controller.text).trim();
     if (text.isEmpty) return;
@@ -38,7 +56,7 @@ class _SpeakingPageState extends State<SpeakingPage> {
   }
 
   @override
-  void dispose() { controller.dispose(); super.dispose(); }
+  void dispose() { speech.cancel(); controller.dispose(); super.dispose(); }
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -58,9 +76,10 @@ class _SpeakingPageState extends State<SpeakingPage> {
       SafeArea(top: false, child: Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 12), child: Row(children: [
         Expanded(child: TextField(controller: controller, textCapitalization: TextCapitalization.sentences, onSubmitted: (_) => send(), decoration: const InputDecoration(hintText: '用英语输入...', border: OutlineInputBorder(), isDense: true))),
         const SizedBox(width: 8),
+        IconButton(onPressed: toggleSpeech, tooltip: listening ? '停止语音输入' : '语音输入', icon: Icon(listening ? Icons.mic : Icons.mic_none)),
         IconButton.filled(onPressed: () => send(), icon: const Icon(Icons.send)),
       ]))),
-      const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('演示对话 · AI服务及语音识别待接入', style: TextStyle(fontSize: 11))),
+      Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(speechStatus + ' · AI服务待接入', style: const TextStyle(fontSize: 11))),
     ]),
   );
 }

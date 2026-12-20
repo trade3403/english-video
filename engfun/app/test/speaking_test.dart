@@ -13,5 +13,6 @@ void main() {
     await tester.tap(find.text('Order a coffee'));
     await tester.pumpAndSettle();
     expect(find.textContaining('How would you like your coffee?'), findsOneWidget);
+    expect(find.byTooltip('语音输入'), findsOneWidget);
   });
 }

@@ -63,7 +63,7 @@ jobs:
           cp -r "$GITHUB_WORKSPACE/engfun/app/lib/." "$RUNNER_TEMP/app/lib/"
           cp -r "$GITHUB_WORKSPACE/engfun/app/test/." "$RUNNER_TEMP/app/test/"
           cd "$RUNNER_TEMP/app"
-          sed -i '/<application/i\    <uses-permission android:name="android.permission.INTERNET" />' android/app/src/main/AndroidManifest.xml
+          sed -i '/<application/i\    <uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />' android/app/src/main/AndroidManifest.xml
           flutter pub get
           flutter analyze
           flutter test
