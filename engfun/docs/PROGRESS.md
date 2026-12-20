@@ -20,3 +20,5 @@ Next: F02 home UI.
 2026-12-20: F04.2 player integration CI 50599133356 passed, source f2e77fc90e1f6370c7d1b323a9f589833ddad76c. Analyze clean, 3 functional tests and 1 capture test, Gradle 106.8s, APK 88M, plugin cache 1548296488 bytes. NDK mismatch warning: pin 27.0.12077973 next. Native playback/device and iOS unverified. Next F04.3 subtitles. No artifacts.
 
 2026-12-20: F04.3 merged bilingual subtitles accepted CI 50600787425, commit 67d567418b6f55a70ed6b245dcb18dd2b373c1d3. Analyze clean, 6 tests and 1 capture test passed, Gradle 55.9s, APK 88M. Four subtitle modes, active cue, seek callback and NDK 27 alignment. Mock subtitles and native playback still require device validation. Next F04.4 sentence repeat. No artifacts.
+
+2026-12-20: F04.4 sentence repeat CI 50602729588 passed, commit 4dc47c503f121b8447a1fe51eff1237deab1f9ef. Analyze clean, 8 tests and 1 capture test passed, Gradle 45.6s, APK 88M. Native timing and lifecycle behavior require device validation. Next F04.5 vocabulary lookup, favorites and learning history. No artifacts.
