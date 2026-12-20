@@ -28,3 +28,5 @@ Next: F02 home UI.
 2026-12-20: F05.1 vocabulary catalog CI 50606030483 passed, commit e1d703de53525ed134cbd67ea2d02607a66666a9. Analyze clean, 12 tests and 1 capture test passed, Gradle 64.5s, APK 88M. Six sample entries, search, filters and detail. Next F05.2 persistence. No artifacts.
 
 2026-12-20: F05.2 local persistence CI 50607808267 passed, fix commit f33e1f1adb9a151734e7e2b519e4bacf5e577bea. Analyze clean, 14 tests and 1 capture test passed, APK build succeeded after Gradle retries; SharedPreferences favorites/history restore implemented. No artifacts. Next F05.3 shared vocabulary favorites across reading/video.
+
+2026-12-20: F05.3 cross-module favorites CI 50609858258 passed, fix commit 6c7bc3394bcd055337c050fda5ebddd3f728e8ac. Analyze clean, 15 tests and 1 screenshot test passed, Gradle 54.5s, APK 90M. Reading vocabulary and video subtitles use shared persistent favorites. Example dictionary only; external dictionary/cloud sync pending. Next F05.4 spaced review and memory scheduling. No artifacts.
