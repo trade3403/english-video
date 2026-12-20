@@ -123,7 +123,7 @@ class _GrammarPracticePageState extends State<GrammarPracticePage> {
       if (submitted) Text('${selected == question.answerIndex ? '回答正确' : '回答错误'} · ${question.explanation}'),
       const Spacer(),
       FilledButton(onPressed: selected < 0 ? null : () => setState(() {
-        if (!submitted) { submitted = true; if (selected == question.answerIndex) score++; }
+        if (!submitted) { submitted = true; if (selected == question.answerIndex) { score++; } }
         else { index++; selected = -1; submitted = false; }
       }), child: Text(submitted ? (index + 1 == questions.length ? '查看结果' : '下一题') : '提交答案')),
     ])));

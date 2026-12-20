@@ -14,7 +14,7 @@ void main() {
     }
   });
   testWidgets('grammar practice submits answer and advances', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: GrammarPracticePage(lesson: grammarLessons.first)));
+    await tester.pumpWidget(MaterialApp(home: GrammarPracticePage(lesson: grammarLessons.first)));
     expect(find.text('She ___ to school every day.'), findsOneWidget);
     await tester.tap(find.text('goes'));
     await tester.tap(find.text('提交答案'));
