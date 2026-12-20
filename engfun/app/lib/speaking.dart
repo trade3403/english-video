@@ -37,11 +37,11 @@ class _SpeakingPageState extends State<SpeakingPage> {
     try {
       speechAvailable = await speech.initialize(
         onStatus: (status) { if (mounted) setState(() { listening = status == 'listening'; speechStatus = listening ? '正在聆听…' : '语音状态：$status'; }); },
-        onError: (error) { if (mounted) setState(() { listening = false; speechStatus = '语音识别不可用：' + error.errorMsg; }); },
+        onError: (error) { if (mounted) setState(() { listening = false; speechStatus = '语音识别不可用：${error.errorMsg}'; }); },
       );
       if (!mounted) return;
       if (!speechAvailable) { setState(() => speechStatus = '设备不支持语音识别或未授予麦克风权限'); return; }
-      await speech.listen(onResult: (result) { if (mounted) setState(() { controller.text = result.recognizedWords; controller.selection = TextSelection.collapsed(offset: controller.text.length); }); }, listenOptions: const stt.SpeechListenOptions(partialResults: true, cancelOnError: true, listenMode: stt.ListenMode.dictation));
+      await speech.listen(onResult: (result) { if (mounted) setState(() { controller.text = result.recognizedWords; controller.selection = TextSelection.collapsed(offset: controller.text.length); }); }, listenOptions: stt.SpeechListenOptions(partialResults: true, cancelOnError: true, listenMode: stt.ListenMode.dictation));
     } catch (_) { if (mounted) setState(() { listening = false; speechStatus = '无法启动语音识别，请检查麦克风权限'; }); }
   }
 
@@ -79,7 +79,7 @@ class _SpeakingPageState extends State<SpeakingPage> {
         IconButton(onPressed: toggleSpeech, tooltip: listening ? '停止语音输入' : '语音输入', icon: Icon(listening ? Icons.mic : Icons.mic_none)),
         IconButton.filled(onPressed: () => send(), icon: const Icon(Icons.send)),
       ]))),
-      Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(speechStatus + ' · AI服务待接入', style: const TextStyle(fontSize: 11))),
+      Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('$speechStatus · AI服务待接入', style: const TextStyle(fontSize: 11))),
     ]),
   );
 }
