@@ -36,7 +36,8 @@ class VideoStudyStore {
   SharedPreferences? _preferences;
   Future<void> _pending = Future.value();
   bool saveFailed = false;
-  int quizAttempts = 0, quizCorrect = 0;
+  int quizAttempts = 0, quizCorrect = 0, listeningAttempts = 0, listeningCorrect = 0;
+  final listeningWrongAnswers = <String, int>{};
   final reviews = <String, VocabularyReview>{};
   final meanings = <String, String>{...demoDictionary};
   static const storageKey = 'engfun.video.study.v1';
@@ -54,6 +55,10 @@ class VideoStudyStore {
       final savedMeanings = data['meanings'];
       quizAttempts = data['quizAttempts'] is int ? data['quizAttempts'] as int : 0;
       quizCorrect = data['quizCorrect'] is int ? data['quizCorrect'] as int : 0;
+      listeningAttempts = data['listeningAttempts'] is int ? data['listeningAttempts'] as int : 0;
+      listeningCorrect = data['listeningCorrect'] is int ? data['listeningCorrect'] as int : 0;
+      final wrong = data['listeningWrongAnswers'];
+      if (wrong is Map) { for (final e in wrong.entries) { if (e.key is String && e.value is int) listeningWrongAnswers[e.key as String] = e.value as int; } }
       final savedReviews = data['reviews'];
       if (savedReviews is Map) { for (final e in savedReviews.entries) { if (e.key is String && e.value is Map) { final v = e.value as Map; final due = v['dueAt']; if (due is String) { final parsed = DateTime.tryParse(due); if (parsed != null) reviews[e.key as String] = VocabularyReview(dueAt: parsed, intervalDays: v['intervalDays'] is int ? v['intervalDays'] as int : 0, ease: v['ease'] is num ? (v['ease'] as num).toDouble() : 2.5, repetitions: v['repetitions'] is int ? v['repetitions'] as int : 0); } } } }
       if (savedMeanings is Map) { for (final e in savedMeanings.entries) { if (e.key is String && e.value is String) meanings[e.key as String] = e.value as String; } }
@@ -73,7 +78,7 @@ class VideoStudyStore {
   void persist() {
     final prefs = _preferences;
     if (prefs == null) return;
-    final snapshot = jsonEncode({'favorites': favorites.toList(), 'history': history.map((key, value) => MapEntry(key, value.inMilliseconds)), 'meanings': meanings, 'reviews': reviews.map((key, value) => MapEntry(key, {'dueAt': value.dueAt.toIso8601String(), 'intervalDays': value.intervalDays, 'ease': value.ease, 'repetitions': value.repetitions})), 'quizAttempts': quizAttempts, 'quizCorrect': quizCorrect});
+    final snapshot = jsonEncode({'favorites': favorites.toList(), 'history': history.map((key, value) => MapEntry(key, value.inMilliseconds)), 'meanings': meanings, 'reviews': reviews.map((key, value) => MapEntry(key, {'dueAt': value.dueAt.toIso8601String(), 'intervalDays': value.intervalDays, 'ease': value.ease, 'repetitions': value.repetitions})), 'quizAttempts': quizAttempts, 'quizCorrect': quizCorrect, 'listeningAttempts': listeningAttempts, 'listeningCorrect': listeningCorrect, 'listeningWrongAnswers': listeningWrongAnswers});
     _pending = _pending.then((_) async {
       try { saveFailed = !await prefs.setString(storageKey, snapshot); }
       catch (_) { saveFailed = true; }
@@ -101,6 +106,13 @@ class VideoStudyStore {
     persist();
     return true;
   }
+  void recordListeningAnswer(String lesson, String prompt, bool correct) {
+    listeningAttempts++;
+    if (correct) { listeningCorrect++; }
+    else { listeningWrongAnswers['$lesson::$prompt'] = (listeningWrongAnswers['$lesson::$prompt'] ?? 0) + 1; }
+    persist();
+  }
+  double get listeningAccuracy => listeningAttempts == 0 ? 0 : listeningCorrect / listeningAttempts;
   void recordQuizAnswer(String word, bool correct, {DateTime? now}) {
     quizAttempts++;
     if (correct) { quizCorrect++; gradeWord(word, ReviewGrade.good, now: now); }
@@ -151,6 +163,12 @@ class VideoStudyPage extends StatelessWidget {
     const Text('收藏单词'),
     if (store.favorites.isEmpty) const Text('暂无收藏'),
     for (final word in store.favorites) ListTile(title: Text(word), subtitle: Text(store.lookup(word) ?? '')),
+    const Divider(),
+    const Text('听力统计'),
+    Text('答题 $listeningAttempts 题 · 正确 $listeningCorrect 题 · 正确率 ${(listeningAccuracy * 100).toStringAsFixed(0)}%'),
+    const Text('错题记录'),
+    if (listeningWrongAnswers.isEmpty) const Text('暂无错题'),
+    for (final entry in listeningWrongAnswers.entries) ListTile(title: Text(entry.key.split('::').last), subtitle: Text('错误次数：${entry.value}')),
     const Divider(),
     const Text('最近学习'),
     if (store.history.isEmpty) const Text('暂无学习记录'),

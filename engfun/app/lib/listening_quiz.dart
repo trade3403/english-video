@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'listening.dart';
+import 'video_study.dart';
 
 class ListeningQuestion {
   const ListeningQuestion(this.prompt, this.options, this.answerIndex, this.explanation);
@@ -33,6 +34,7 @@ class ListeningQuizPage extends StatefulWidget {
 class _ListeningQuizPageState extends State<ListeningQuizPage> {
   int index = 0, selected = -1, score = 0;
   bool submitted = false;
+  final store = videoStudy;
   late final List<ListeningQuestion> questions = listeningQuestionBank[widget.lesson.title] ?? const [
     ListeningQuestion('What is the best listening strategy?', ['Listen for key information', 'Ignore the speaker', 'Skip every sentence', 'Do not check details'], 0, 'Focus on key information and supporting details.'),
   ];
@@ -43,6 +45,8 @@ class _ListeningQuizPageState extends State<ListeningQuizPage> {
       return Scaffold(appBar: AppBar(title: const Text('练习结果')), body: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
         Text('得分：$score / ${questions.length}', style: Theme.of(context).textTheme.headlineMedium),
         Text('正确率：${(score / questions.length * 100).round()}%'),
+        Text('累计听力正确率：${(store.listeningAccuracy * 100).round()}%'),
+        Text('本课程错题：${store.listeningWrongAnswers.entries.where((e) => e.key.startsWith('${widget.lesson.title}::')).length} 条'),
         FilledButton(onPressed: () => Navigator.pop(context), child: const Text('完成')),
       ])));
     }
@@ -56,7 +60,7 @@ class _ListeningQuizPageState extends State<ListeningQuizPage> {
       if (submitted) Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: Text('${selected == q.answerIndex ? '回答正确' : '回答错误'} · ${q.explanation}')),
       const Spacer(),
       FilledButton(onPressed: selected < 0 ? null : () => setState(() {
-        if (!submitted) { submitted = true; if (selected == q.answerIndex) score++; }
+        if (!submitted) { submitted = true; final ok = selected == q.answerIndex; store.recordListeningAnswer(widget.lesson.title, q.prompt, ok); if (ok) { score++; } }
         else { index++; selected = -1; submitted = false; }
       }), child: Text(submitted ? (index + 1 == questions.length ? '查看结果' : '下一题') : '提交答案')),
     ])));
