@@ -11,8 +11,8 @@ class EngfunApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     title: 'Engfun',
     debugShowCheckedModeBanner: false,
-    theme: ThemeData(colorSchemeSeed: const Color(0xff635bff), useMaterial3: true),
-    darkTheme: ThemeData(colorSchemeSeed: const Color(0xff635bff), brightness: Brightness.dark, useMaterial3: true),
+    theme: ThemeData(colorSchemeSeed: const Color(0xff2563c9), useMaterial3: true),
+    darkTheme: ThemeData(colorSchemeSeed: const Color(0xff2563c9), brightness: Brightness.dark, useMaterial3: true),
     home: Shell(repository: repository),
   );
 }
@@ -35,56 +35,89 @@ class _ShellState extends State<Shell> {
     builder: (_) => name == '每日时文' ? const ReadingPage() : Scaffold(appBar: AppBar(title: Text(name)), body: const Center(child: Text('功能建设中 · 暂未接入服务'))),
   ));
 
-  Widget home() => ListView(
-    padding: const EdgeInsets.all(20),
+  static const featureColors = [Color(0xff7856df), Color(0xff2875dc), Color(0xff159e79), Color(0xffe99a26), Color(0xff8960d9), Color(0xff168ca6)];
+
+  Widget section(String title, String feature, List<Course> items) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text('Good morning.', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold)),
-      const Text('每天进步一点点'),
-      const SizedBox(height: 20),
+      Row(children: [
+        Expanded(child: Text(title, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold))),
+        TextButton(onPressed: () => openFeature(feature), child: const Text('查看全部 ›')),
+      ]),
+      for (final c in items) InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => openFeature(c.category),
+        child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Row(children: [
+          Container(width: 112, height: 82, decoration: BoxDecoration(
+            gradient: LinearGradient(colors: c.category == '每日时文' ? [const Color(0xff123b62), const Color(0xff58a8c5)] : [const Color(0xff101d48), const Color(0xff586ba3)]),
+            borderRadius: BorderRadius.circular(14)),
+            child: Icon(c.category == '每日时文' ? Icons.auto_awesome : Icons.public, color: Colors.white, size: 38)),
+          const SizedBox(width: 14),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(c.title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 5),
+            Text(c.translation),
+            const SizedBox(height: 5),
+            Text('${c.level} · 示例资源', style: Theme.of(context).textTheme.bodySmall),
+          ])),
+        ])),
+      ),
+      const Divider(height: 24),
+    ],
+  );
+
+  Widget home() => ListView(
+    padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),
+    children: [
+      Text('Good morning.', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
+      const SizedBox(height: 5),
+      Text('每天进步一点点', style: Theme.of(context).textTheme.bodyLarge),
+      const SizedBox(height: 18),
       Container(
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(color: const Color(0xff4038ad), borderRadius: BorderRadius.circular(24)),
-        child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text("TODAY'S LEARNING", style: TextStyle(color: Colors.white70)),
-          SizedBox(height: 12),
-          Text('Make English Fun.', style: TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.bold)),
-          SizedBox(height: 8),
-          Text('阅读 · 听力 · 口语 · 词汇', style: TextStyle(color: Colors.white)),
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xff183f80), Color(0xff477bb5)]), borderRadius: BorderRadius.circular(22)),
+        child: Stack(children: [
+          const Positioned(right: -12, bottom: -25, child: Icon(Icons.landscape_outlined, size: 175, color: Color(0x337fffff))),
+          Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text("TODAY'S LEARNING", style: TextStyle(color: Colors.white70, letterSpacing: 1)),
+            const SizedBox(height: 8),
+            const Text('开启今日英语学习', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            const Text('阅读 · 听力 · 口语 · 词汇', style: TextStyle(color: Colors.white)),
+            const SizedBox(height: 14),
+            const LinearProgressIndicator(value: 0, color: Colors.white, backgroundColor: Colors.white24),
+            const SizedBox(height: 8),
+            const Text('今日学习计划 · 0 / 15 分钟', style: TextStyle(color: Colors.white)),
+            const SizedBox(height: 8),
+            FilledButton(onPressed: () => openFeature('每日时文'), style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xff183f80)), child: const Text('今日时文 →')),
+          ])),
         ]),
       ),
-      const SizedBox(height: 20),
-      Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [const Icon(Icons.flag_outlined), const SizedBox(width: 8), Text('今日学习目标', style: Theme.of(context).textTheme.titleMedium)]),
-        const SizedBox(height: 12),
-        const Text('0 / 15 分钟 · 示例目标'),
-        const SizedBox(height: 8),
-        const LinearProgressIndicator(value: 0),
-      ]))),
-      const SizedBox(height: 20),
-      Text('学习工具', style: Theme.of(context).textTheme.titleLarge),
-      const SizedBox(height: 8),
+      const SizedBox(height: 12),
       GridView.count(
         crossAxisCount: 3, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
-        mainAxisSpacing: 8, crossAxisSpacing: 8,
-        childAspectRatio: 1.15,
-        children: List.generate(features.length, (i) => Card(child: InkWell(
+        mainAxisSpacing: 6, crossAxisSpacing: 6, childAspectRatio: 1.35,
+        children: List.generate(features.length, (i) => InkWell(
+          borderRadius: BorderRadius.circular(16),
           onTap: () => openFeature(features[i]),
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(icons[i], size: 30), const SizedBox(height: 8), Text(features[i], textAlign: TextAlign.center, style: Theme.of(context).textTheme.labelLarge)]),
-        ))),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(icons[i], size: 30, color: featureColors[i]),
+            const SizedBox(height: 8),
+            Text(features[i], textAlign: TextAlign.center, style: Theme.of(context).textTheme.labelLarge),
+          ]),
+        )),
       ),
-      const SizedBox(height: 20),
-      Text('今日推荐', style: Theme.of(context).textTheme.titleLarge),
-      const Text('模拟教学资源'),
+      const SizedBox(height: 12),
       FutureBuilder<List<Course>>(
         future: courses,
         builder: (context, snapshot) {
           if (snapshot.hasError) return const Text('加载失败');
           if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
           if (snapshot.data!.isEmpty) return const Text('暂无推荐');
-          return Column(children: snapshot.data!.map((c) => Card(child: ListTile(
-            title: Text(c.title), subtitle: Text('${c.translation}\n${c.category} · ${c.level}'),
-            trailing: const Icon(Icons.chevron_right), onTap: () => openFeature(c.category),
-          ))).toList());
+          return Column(children: [
+            section('每日时文', '每日时文', snapshot.data!.where((c) => c.category == '每日时文').toList()),
+            section('视频推荐', '视频精听', snapshot.data!.where((c) => c.category == '视频精听').toList()),
+          ]);
         },
       ),
     ],
@@ -92,7 +125,7 @@ class _ShellState extends State<Shell> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(index == 0 ? 'Engfun' : labels[index])),
+    appBar: AppBar(title: index == 0 ? const Row(children: [Icon(Icons.language, color: Color(0xff2563c9)), SizedBox(width: 8), Text('Engfun', style: TextStyle(fontWeight: FontWeight.bold))]) : Text(labels[index]), actions: index == 0 ? [IconButton(tooltip: '搜索', onPressed: () => openFeature('搜索'), icon: const Icon(Icons.search)), IconButton(tooltip: '消息', onPressed: () => openFeature('消息'), icon: const Icon(Icons.notifications_none))] : null),
     body: index == 0 ? home() : index == 1 ? ListView(children: features.map((f) => ListTile(title: Text(f), onTap: () => openFeature(f))).toList()) : Center(child: Text('${labels[index]} · 功能建设中')),
     bottomNavigationBar: NavigationBar(selectedIndex: index, onDestinationSelected: (i) => setState(() => index = i), destinations: const [
       NavigationDestination(icon: Icon(Icons.home_outlined), label: '首页'),
