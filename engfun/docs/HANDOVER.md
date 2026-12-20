@@ -13,3 +13,5 @@ F03 accepted (50595285117); mock bilingual reading, translation toggle and vocab
 2026-12-20: F02.2 vector illustration CI 50597456102 passed; source 880569049e61d57f172587f1a9ead347899a71a2, screenshots 566a1f3. Analyze clean, 2 functional tests and 1 capture test passed, Gradle 59.5s, APK 84M. Illustrations are local vectors, not photographs; visual acceptance pending. No artifacts. Next F04 video learning.
 
 2026-12-20: F02.3 layout and original five-tab navigation accepted CI 50598101497, source afbb76796564a61255ca066192e2c45030d080d2, screenshots 1fdf19d. Analyze clean, 2 functional tests and 1 capture test passed, Gradle 73.8s, APK 84M. Preserve Home/Learn/AI speaking/Vocabulary/Profile tabs. Next F02.4 photographic assets; visual acceptance pending. No artifacts.
+
+2026-12-20: F04.1 video catalog and detail CI 50598764691 passed, commit 625069fd3955c6ae23342a9aa809d4bd2955bd51. Gradle 60.8s, APK 84M. Mock catalog, category/level filters and navigation tested. Player not connected. Next F04.2 native-backed video player. No artifacts.
