@@ -26,11 +26,13 @@ class _VocabularyQuizPageState extends State<VocabularyQuizPage> {
   bool answered = false;
   @override
   Widget build(BuildContext context) {
-    if (index >= quizQuestions.length) return Scaffold(appBar: AppBar(title: const Text('测试结果')), body: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-      Text('本次正确 $correct / ${quizQuestions.length}', style: Theme.of(context).textTheme.headlineSmall),
-      Text('累计正确率 ${(widget.store.quizAccuracy * 100).toStringAsFixed(0)}%'),
-      FilledButton(onPressed: () => Navigator.pop(context), child: const Text('完成')),
-    ])));
+    if (index >= quizQuestions.length) {
+      return Scaffold(appBar: AppBar(title: const Text('测试结果')), body: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Text('本次正确 $correct / ${quizQuestions.length}', style: Theme.of(context).textTheme.headlineSmall),
+        Text('累计正确率 ${(widget.store.quizAccuracy * 100).toStringAsFixed(0)}%'),
+        FilledButton(onPressed: () => Navigator.pop(context), child: const Text('完成')),
+      ])));
+    }
     final q = quizQuestions[index];
     return Scaffold(appBar: AppBar(title: Text('单词测试 ${index + 1} / ${quizQuestions.length}')), body: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text('选择正确的中文释义', style: Theme.of(context).textTheme.titleMedium),
