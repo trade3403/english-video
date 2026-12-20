@@ -3,9 +3,25 @@ import 'package:engfun/data/repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:engfun/reading.dart';
 import 'package:engfun/video.dart';
+import 'package:engfun/subtitles.dart';
 import 'package:flutter/material.dart';
 
 void main() {
+  test('subtitle timeline boundaries', () {
+    expect(activeCueIndex(demoSubtitles, Duration.zero), 0);
+    expect(activeCueIndex(demoSubtitles, const Duration(seconds: 4)), 1);
+    expect(activeCueIndex(demoSubtitles, const Duration(seconds: 12)), -1);
+  });
+  testWidgets('subtitle modes and seek', (tester) async {
+    Duration? seek;
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: SubtitlePanel(cues: demoSubtitles, position: const Duration(seconds: 4), mode: SubtitleMode.english, onSeek: (v) => seek = v))));
+    expect(find.text(demoSubtitles.first.chinese), findsNothing);
+    expect(tester.widget<ListTile>(find.widgetWithText(ListTile, demoSubtitles[1].english)).selected, isTrue);
+    await tester.tap(find.text(demoSubtitles.first.english));
+    expect(seek, Duration.zero);
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: SubtitlePanel(cues: demoSubtitles, position: Duration.zero, mode: SubtitleMode.hidden))));
+    expect(find.byType(ListTile), findsNothing);
+  });
   test('subtitle cues contain bilingual text and ordered timestamps', () {
     expect(demoSubtitles, isNotEmpty);
     for (var i = 0; i < demoSubtitles.length; i++) {

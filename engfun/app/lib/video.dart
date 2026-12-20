@@ -1,17 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
-class SubtitleCue {
-  const SubtitleCue(this.start, this.end, this.english, this.chinese);
-  final Duration start, end;
-  final String english, chinese;
-}
-
-const demoSubtitles = [
-  SubtitleCue(Duration(seconds: 0), Duration(seconds: 4), 'Hello, and welcome to today’s lesson.', '你好，欢迎来到今天的课程。'),
-  SubtitleCue(Duration(seconds: 4), Duration(seconds: 8), 'Let’s learn something new together.', '让我们一起学习新知识。'),
-  SubtitleCue(Duration(seconds: 8), Duration(seconds: 12), 'Listen carefully and repeat the sentence.', '仔细听，并跟读这个句子。'),
-];
+import 'subtitles.dart';
+export 'subtitles.dart' show demoSubtitles, SubtitleCue;
 
 class VideoLesson {
   const VideoLesson(this.title, this.translation, this.category, this.level, this.duration);
@@ -63,8 +54,9 @@ class VideoDetail extends StatefulWidget {
 
 class _VideoDetailState extends State<VideoDetail> with WidgetsBindingObserver {
   VideoPlayerController? controller;
-  bool loading = false, failed = false, showChinese = true;
+  bool loading = false, failed = false;
   double speed = 1;
+  SubtitleMode subtitleMode = SubtitleMode.bilingual;
   static const demoUrl = 'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4';
 
   @override
@@ -134,27 +126,13 @@ class _VideoDetailState extends State<VideoDetail> with WidgetsBindingObserver {
       const Text('测试视频与课程内容无关，仅用于播放器验证。'),
       const Divider(),
       Row(children: [
-        Expanded(child: Text('双语字幕', style: Theme.of(context).textTheme.titleLarge)),
-        const Text('显示中文'),
-        Switch(value: showChinese, onChanged: (v) => setState(() => showChinese = v)),
+        const Expanded(child: Text('双语字幕 · 示例时间轴')),
+        DropdownButton<SubtitleMode>(value: subtitleMode, items: SubtitleMode.values.map((m) => DropdownMenuItem(value: m, child: Text(m.label))).toList(), onChanged: (m) { if (m != null) setState(() => subtitleMode = m); }),
       ]),
-      const Text('演示字幕时间轴 · 正式课程字幕待接入', style: TextStyle(fontSize: 12)),
-      if (player == null || !player.value.isInitialized)
-        const Padding(padding: EdgeInsets.all(12), child: Text('加载视频后可查看字幕时间轴。'))
-      else
-        ValueListenableBuilder<VideoPlayerValue>(valueListenable: player, builder: (context, value, _) {
-          final active = demoSubtitles.indexWhere((s) => value.position >= s.start && value.position < s.end);
-          return Column(children: [
-            for (var i = 0; i < demoSubtitles.length; i++)
-              Card(color: i == active ? Theme.of(context).colorScheme.primaryContainer : null, child: ListTile(
-                dense: true,
-                leading: Text(demoSubtitles[i].start.inSeconds.toString() + 's'),
-                title: Text(demoSubtitles[i].english),
-                subtitle: showChinese ? Text(demoSubtitles[i].chinese) : null,
-                onTap: () => player.seekTo(demoSubtitles[i].start),
-              )),
-          ]);
-        }),
+      const Text('演示字幕与测试视频无关，正式课程字幕待接入。'),
+      if (player != null && player.value.isInitialized && !loading && !failed)
+        ValueListenableBuilder<VideoPlayerValue>(valueListenable: player, builder: (context, value, _) => SubtitlePanel(cues: demoSubtitles, position: value.position, mode: subtitleMode, onSeek: (position) => player.seekTo(position > value.duration ? value.duration : position)))
+      else SubtitlePanel(cues: demoSubtitles, position: Duration.zero, mode: subtitleMode),
     ]));
   }
 }

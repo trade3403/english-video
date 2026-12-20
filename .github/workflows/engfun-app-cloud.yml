@@ -57,6 +57,8 @@ jobs:
           flutter config --android-sdk "$ANDROID_HOME"
           flutter config --jdk-dir "$JAVA_HOME"
           flutter create --platforms=android --org com.engfun --project-name engfun --no-pub "$RUNNER_TEMP/app"
+          sed -i 's/ndkVersion = flutter.ndkVersion/ndkVersion = "27.0.12077973"/' "$RUNNER_TEMP/app/android/app/build.gradle.kts"
+          grep -F 'ndkVersion = "27.0.12077973"' "$RUNNER_TEMP/app/android/app/build.gradle.kts"
           cp "$GITHUB_WORKSPACE/engfun/app/pubspec.yaml" "$RUNNER_TEMP/app/"
           cp -r "$GITHUB_WORKSPACE/engfun/app/lib/." "$RUNNER_TEMP/app/lib/"
           cp -r "$GITHUB_WORKSPACE/engfun/app/test/." "$RUNNER_TEMP/app/test/"
