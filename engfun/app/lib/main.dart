@@ -4,6 +4,7 @@ import 'reading.dart';
 import 'video.dart';
 import 'vocabulary.dart';
 import 'video_study.dart';
+import 'listening.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -39,7 +40,7 @@ class _ShellState extends State<Shell> {
   static const icons = [Icons.play_circle_outline, Icons.article_outlined, Icons.mic_none, Icons.menu_book, Icons.school_outlined, Icons.headphones, Icons.track_changes, Icons.grid_view_rounded];
 
   void openFeature(String name) => Navigator.of(context).push(MaterialPageRoute<void>(
-    builder: (_) => name == '每日时文' ? const ReadingPage() : name == '视频精听' ? const VideoPage() : name == '智能词汇' ? const Scaffold(body: SafeArea(child: VocabularyPage())) : Scaffold(appBar: AppBar(title: Text(name)), body: const Center(child: Text('功能建设中 · 暂未接入服务'))),
+    builder: (_) => name == '每日时文' ? const ReadingPage() : name == '视频精听' ? const VideoPage() : name == '智能词汇' ? const Scaffold(body: SafeArea(child: VocabularyPage())) : name == '听力训练' ? const ListeningPage() : Scaffold(appBar: AppBar(title: Text(name)), body: const Center(child: Text('功能建设中 · 暂未接入服务'))),
   ));
 
   static const featureColors = [Color(0xff7856df), Color(0xff2875dc), Color(0xff159e79), Color(0xffe99a26), Color(0xff2875dc), Color(0xff8960d9), Color(0xffdf6464), Color(0xff2875dc)];
