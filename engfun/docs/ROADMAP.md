@@ -21,3 +21,5 @@ F03 accepted (50595285117). Next F04 video learning. Home screenshot capture pas
 2026-12-20: F04.4 sentence repeat CI 50602729588 passed, commit 4dc47c503f121b8447a1fe51eff1237deab1f9ef. Analyze clean, 8 tests and 1 capture test passed, Gradle 45.6s, APK 88M. Native timing and lifecycle behavior require device validation. Next F04.5 vocabulary lookup, favorites and learning history. No artifacts.
 
 2026-12-20: F04.5 video vocabulary lookup, favorites and session history accepted CI 50604333228, commit bb995d2d697de01e151039920cb20eed98c4ffd3. Analyze clean, 10 tests and 1 capture test passed, Gradle 60.8s, APK 88M. F04.1-F04.5 build acceptance complete. Mock dictionary and in-memory history only; device playback, production content and persistence pending. Next F05 vocabulary and persistent storage. No artifacts.
+
+2026-12-20: F05.1 vocabulary catalog CI 50606030483 passed, commit e1d703de53525ed134cbd67ea2d02607a66666a9. Analyze clean, 12 tests and 1 capture test passed, Gradle 64.5s, APK 88M. Six sample entries, search, filters and detail. Next F05.2 persistence. No artifacts.
