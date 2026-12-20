@@ -1,9 +1,6 @@
 name: Engfun E03 Android SDK
 on:
-  push:
-    branches: [engfun-sdk]
-    paths:
-      - '.github/workflows/engfun-android-cache.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -54,9 +51,3 @@ jobs:
         with:
           path: ${{ runner.temp }}/engfun-android-bundle
           key: engfun-jdk17-android35-ndk27-linux-x64-v2
-      - uses: actions/upload-artifact@v4
-        with:
-          name: engfun-android-jdk17
-          path: ${{ runner.temp }}/engfun-android-bundle/
-          compression-level: 0
-          retention-days: 3
