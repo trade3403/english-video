@@ -16,8 +16,13 @@ void main() {
   testWidgets('grammar practice submits answer and advances', (tester) async {
     await tester.pumpWidget(MaterialApp(home: GrammarPracticePage(lesson: grammarLessons.first)));
     expect(find.text('She ___ to school every day.'), findsOneWidget);
-    await tester.tap(find.text('goes'));
-    await tester.tap(find.text('提交答案'));
+    final answer = find.text('goes');
+    await tester.ensureVisible(answer);
+    await tester.tap(answer);
+    await tester.pump();
+    final submit = find.text('提交答案');
+    await tester.ensureVisible(submit);
+    await tester.tap(submit);
     await tester.pumpAndSettle();
     expect(find.textContaining('回答正确'), findsOneWidget);
     await tester.tap(find.text('下一题'));
