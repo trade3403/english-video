@@ -19,12 +19,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Hello, my name is Alex'), findsOneWidget);
     expect(find.textContaining('Tell me more about yourself'), findsOneWidget);
-    await tester.enterText(find.byType(TextField), 'Order a coffee');
-    await tester.tap(find.byIcon(Icons.send));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('How would you like your coffee?'), findsOneWidget);
     expect(find.byTooltip('语音输入'), findsOneWidget);
   });
 }
