@@ -3,3 +3,5 @@
 Repository english-video, branch engfun-sdk, app engfun/app. Public source, no secrets or private backend. Flutter 3.29.3, JDK17, hosted CI engfun-app-cloud.yml. F01 accepted run 50589106147. No artifacts. Release delivery and device testing pending. Next F02 home UI and mock recommendations. Backend and writing deferred. Do not touch B line. Only record successful CI.
 
 F02 accepted: CI 50590160953, commit 650be21572f9ffd368e6ee275dc4962e1ab37376. Home goal and tool grid updated. Next F03 bilingual mock reading. APK release delivery still pending.
+
+F03 accepted (50595285117); mock bilingual reading, translation toggle and vocabulary dialog. Screenshot CI 50595868940 passed; screenshots under engfun/docs/screenshots, commit b5ee7ab. No artifact uploads. Next F04 video learning; device testing pending.
