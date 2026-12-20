@@ -19,7 +19,7 @@ jobs:
       - uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/engfun-android-bundle
-          key: engfun-jdk17-android35-ndk27-linux-x64-v1
+          key: engfun-jdk17-android35-ndk27-linux-x64-v2
           fail-on-cache-miss: true
       - name: Restore toolchains and warm public sample
         shell: bash
@@ -39,6 +39,9 @@ jobs:
           flutter config --no-analytics
           flutter config --android-sdk "$ANDROID_HOME"
           flutter config --jdk-dir "$JAVA_HOME"
+          test -x "$ANDROID_HOME/platform-tools/adb"
+          test -s "$ANDROID_HOME/platforms/android-35/android.jar"
+          flutter doctor -v
           flutter create --platforms=android --org com.example --project-name sdk_probe --no-pub sdk_probe
           cd sdk_probe
           flutter pub get
