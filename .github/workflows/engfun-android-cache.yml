@@ -1,0 +1,54 @@
+name: Engfun E03 Android SDK
+on:
+  push:
+    branches: [engfun-sdk]
+    paths:
+      - '.github/workflows/engfun-android-cache.yml'
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/cache/restore@v4
+        id: sdk
+        with:
+          path: ${{ runner.temp }}/engfun-android-bundle
+          key: engfun-jdk17-android35-ndk27-linux-x64-v1
+      - uses: actions/setup-java@v4
+        if: steps.sdk.outputs.cache-hit != 'true'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Prepare SDK
+        if: steps.sdk.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/engfun-android"
+          bundle="$RUNNER_TEMP/engfun-android-bundle"
+          mkdir -p "$root" "$bundle"
+          sdkmanager="$(command -v sdkmanager || true)"
+          if [ -z "$sdkmanager" ]; then sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"; fi
+          "$sdkmanager" --sdk_root="$root" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.0.12077973" "cmdline-tools;latest"
+          tar -C "$root" -czf "$bundle/android-sdk.tar.gz" .
+          tar -C "$JAVA_HOME" -czf "$bundle/jdk17.tar.gz" .
+          cd "$bundle"
+          sha256sum *.tar.gz > SHA256SUMS
+      - name: Verify bundle
+        run: |
+          cd "$RUNNER_TEMP/engfun-android-bundle"
+          sha256sum -c SHA256SUMS
+          du -sh .
+      - uses: actions/cache/save@v4
+        if: steps.sdk.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/engfun-android-bundle
+          key: engfun-jdk17-android35-ndk27-linux-x64-v1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: engfun-android-jdk17
+          path: ${{ runner.temp }}/engfun-android-bundle/
+          compression-level: 0
+          retention-days: 3
