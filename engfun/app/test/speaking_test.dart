@@ -9,7 +9,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.send));
     await tester.pumpAndSettle();
     expect(find.text('Hello, my name is Alex'), findsOneWidget);
-    expect(find.textContaining('Could you tell me'), findsOneWidget);
+    expect(find.textContaining('Tell me more about yourself'), findsOneWidget);
     await tester.tap(find.text('Order a coffee'));
     await tester.pumpAndSettle();
     expect(find.textContaining('How would you like your coffee?'), findsOneWidget);
