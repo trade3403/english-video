@@ -1,0 +1,20 @@
+name: Engfun public SDK runner probe
+on:
+  push:
+    branches: [engfun-sdk]
+    paths:
+      - '.github/workflows/engfun-cloud-probe.yml'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify hosted runner
+        run: |
+          uname -m
+          df -h "$RUNNER_TEMP"
+          free -h
+          command -v curl
+          echo "Public SDK runner ready"
