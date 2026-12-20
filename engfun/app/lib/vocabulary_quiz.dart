@@ -40,7 +40,7 @@ class _VocabularyQuizPageState extends State<VocabularyQuizPage> {
       for (var i = 0; i < q.options.length; i++) Card(color: answered && i == q.correctIndex ? Theme.of(context).colorScheme.primaryContainer : null, child: ListTile(title: Text(q.options[i]), leading: Icon(selected == i ? Icons.radio_button_checked : Icons.radio_button_unchecked), onTap: answered ? null : () => setState(() => selected = i))),
       if (answered) Text(selected == q.correctIndex ? '回答正确' : '回答错误，已加入复习队列'),
       const Spacer(),
-      FilledButton(onPressed: selected < 0 ? null : () { if (!answered) { final ok = selected == q.correctIndex; widget.store.recordQuizAnswer(q.word, ok); if (ok) correct++; setState(() => answered = true); } else { setState(() { index++; selected = -1; answered = false; }); } }, child: Text(answered ? (index + 1 == quizQuestions.length ? '查看结果' : '下一题') : '提交答案')),
+      FilledButton(onPressed: selected < 0 ? null : () { if (!answered) { final ok = selected == q.correctIndex; widget.store.recordQuizAnswer(q.word, ok); if (ok) { correct++; } setState(() => answered = true); } else { setState(() { index++; selected = -1; answered = false; }); } }, child: Text(answered ? (index + 1 == quizQuestions.length ? '查看结果' : '下一题') : '提交答案')),
     ])));
   }
 }
