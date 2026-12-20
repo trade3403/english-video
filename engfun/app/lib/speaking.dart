@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'speaking_assessment.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 
 class SpeakingMessage {
@@ -18,6 +19,7 @@ class _SpeakingPageState extends State<SpeakingPage> {
   final stt.SpeechToText speech = stt.SpeechToText();
   bool speechAvailable = false, listening = false;
   String speechStatus = '点击麦克风开始语音输入';
+  SpeakingAssessment? latestAssessment;
   final messages = <SpeakingMessage>[
     const SpeakingMessage(text: 'Hello! I’m your English practice partner. What would you like to talk about today?', fromUser: false),
   ];
@@ -50,6 +52,7 @@ class _SpeakingPageState extends State<SpeakingPage> {
     if (text.isEmpty) return;
     setState(() {
       messages.add(SpeakingMessage(text: text, fromUser: true));
+      latestAssessment = assessSpeaking(text);
       messages.add(SpeakingMessage(text: replyFor(text), fromUser: false));
       controller.clear();
     });
@@ -63,6 +66,12 @@ class _SpeakingPageState extends State<SpeakingPage> {
     appBar: AppBar(title: const Text('AI口语练习'), actions: [IconButton(tooltip: '清空对话', onPressed: () => setState(() { messages..clear()..add(const SpeakingMessage(text: 'Hello! I’m your English practice partner. What would you like to talk about today?', fromUser: false)); }), icon: const Icon(Icons.refresh))]),
     body: Column(children: [
       Padding(padding: const EdgeInsets.all(12), child: Wrap(spacing: 8, children: prompts.map((p) => ActionChip(label: Text(p), onPressed: () => send(p))).toList())),
+      if (latestAssessment != null) Card(margin: const EdgeInsets.symmetric(horizontal: 16), child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [const Expanded(child: Text('口语表达反馈')), Text('${latestAssessment!.score}/100', style: Theme.of(context).textTheme.titleLarge)]),
+        Text('词数：${latestAssessment!.wordCount} · 流畅度参考：${latestAssessment!.fluencyScore}/100'),
+        for (final note in latestAssessment!.feedback) Text('• $note'),
+        const Text('本地文本启发式评估，不代表真实发音准确率。', style: TextStyle(fontSize: 11)),
+      ]))),
       Expanded(child: ListView.builder(padding: const EdgeInsets.all(16), itemCount: messages.length, itemBuilder: (context, index) {
         final message = messages[index];
         return Align(alignment: message.fromUser ? Alignment.centerRight : Alignment.centerLeft, child: Container(
