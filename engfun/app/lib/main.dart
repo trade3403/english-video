@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'data/repository.dart';
+import 'reading.dart';
 
 void main() => runApp(EngfunApp(repository: MockLearningRepository()));
 
@@ -31,7 +32,7 @@ class _ShellState extends State<Shell> {
   static const icons = [Icons.play_circle_outline, Icons.article_outlined, Icons.mic_none, Icons.menu_book, Icons.headphones, Icons.school_outlined];
 
   void openFeature(String name) => Navigator.of(context).push(MaterialPageRoute<void>(
-    builder: (_) => Scaffold(appBar: AppBar(title: Text(name)), body: const Center(child: Text('功能建设中 · 暂未接入服务'))),
+    builder: (_) => name == '每日时文' ? const ReadingPage() : Scaffold(appBar: AppBar(title: Text(name)), body: const Center(child: Text('功能建设中 · 暂未接入服务'))),
   ));
 
   Widget home() => ListView(
