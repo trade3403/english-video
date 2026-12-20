@@ -12,7 +12,9 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: Scaffold(body: VocabularyPage())));
     await tester.enterText(find.byType(TextField), 'learn');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('learn'));
+    final result = find.widgetWithText(ListTile, 'learn');
+    expect(result, findsOneWidget);
+    await tester.tap(result);
     await tester.pumpAndSettle();
     expect(find.text('We learn something new every day.'), findsOneWidget);
   });
