@@ -138,10 +138,49 @@ class _ShellState extends State<Shell> {
     ],
   )));
 
+  Widget learningHub() => ListView(
+    padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
+    children: [
+      Container(
+        padding: const EdgeInsets.all(22),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(24), gradient: const LinearGradient(colors: [Color(0xff183f80), Color(0xff477bb5)])),
+        child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('YOUR LEARNING SPACE', style: TextStyle(color: Colors.white70, letterSpacing: 1.2, fontSize: 12)),
+          SizedBox(height: 10),
+          Text('每天进步一点点', style: TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.bold)),
+          SizedBox(height: 8),
+          Text('选择适合你的英语学习方式', style: TextStyle(color: Colors.white)),
+        ]),
+      ),
+      const SizedBox(height: 24),
+      Text('探索课程', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+      const SizedBox(height: 12),
+      for (var i = 0; i < 7; i++)
+        Padding(padding: const EdgeInsets.only(bottom: 12), child: Material(
+          color: Theme.of(context).colorScheme.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(20),
+          child: InkWell(borderRadius: BorderRadius.circular(20), onTap: () => openFeature(features[i]), child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(children: [
+              Container(width: 54, height: 54, decoration: BoxDecoration(color: featureColors[i].withValues(alpha: .14), borderRadius: BorderRadius.circular(16)), child: Icon(icons[i], color: featureColors[i], size: 28)),
+              const SizedBox(width: 14),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(features[i], style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 4),
+                Text(const ['跟随视频练习真实语境', '阅读双语文章，积累表达', '练习日常英语对话', '查词、测试与间隔复习', '理解规则并巩固知识', '训练听辨与理解能力', '安排每日学习任务'][i], style: Theme.of(context).textTheme.bodySmall),
+              ])),
+              const Icon(Icons.chevron_right),
+            ]),
+          )),
+        )),
+      TextButton(onPressed: () => openFeature('更多'), child: const Text('更多')),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: index == 0 ? const Row(children: [Icon(Icons.language, color: Color(0xff2563c9)), SizedBox(width: 8), Text('Engfun', style: TextStyle(fontWeight: FontWeight.bold))]) : Text(labels[index]), actions: index == 0 ? [IconButton(tooltip: '搜索', onPressed: () => openFeature('搜索'), icon: const Icon(Icons.search)), IconButton(tooltip: '消息', onPressed: () => openFeature('消息'), icon: const Icon(Icons.notifications_none))] : null),
-    body: index == 0 ? home() : index == 1 ? ListView(children: features.map((f) => ListTile(title: Text(f), onTap: () => openFeature(f))).toList()) : index == 2 ? const SpeakingPage() : index == 3 ? const VocabularyPage() : const ProfilePage(),
+    appBar: index == 2 || index == 3 ? null : AppBar(title: index == 0 ? const Row(children: [Icon(Icons.language, color: Color(0xff2563c9)), SizedBox(width: 8), Text('Engfun', style: TextStyle(fontWeight: FontWeight.bold))]) : Text(labels[index]), actions: index == 0 ? [IconButton(tooltip: '搜索', onPressed: () => openFeature('搜索'), icon: const Icon(Icons.search)), IconButton(tooltip: '消息', onPressed: () => openFeature('消息'), icon: const Icon(Icons.notifications_none))] : null),
+    body: index == 0 ? home() : index == 1 ? learningHub() : index == 2 ? const SpeakingPage() : index == 3 ? const SafeArea(child: VocabularyPage()) : const ProfilePage(),
     bottomNavigationBar: NavigationBar(selectedIndex: index, onDestinationSelected: (i) => setState(() => index = i), destinations: const [
       NavigationDestination(icon: Icon(Icons.home_outlined), label: '首页'),
       NavigationDestination(icon: Icon(Icons.auto_stories_outlined), label: '学习'),

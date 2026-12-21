@@ -102,15 +102,21 @@ jobs:
                 final key = GlobalKey();
                 await tester.pumpWidget(RepaintBoundary(key: key, child: EngfunApp(repository: MockLearningRepository())));
                 await tester.pumpAndSettle();
+                for (final tab in ['首页', '学习', 'AI口语', '词汇', '我的']) {
+                  await tester.tap(find.widgetWithText(NavigationDestination, tab));
+                  await tester.pumpAndSettle();
+                  expect(tester.takeException(), isNull);
+                  final page = ['home', 'learning', 'speaking', 'vocabulary', 'profile'][['首页', '学习', 'AI口语', '词汇', '我的'].indexOf(tab)];
                 await tester.runAsync(() async {
                   final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
                   final image = await boundary.toImage(pixelRatio: 2);
                   final bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!;
                   final dir = Directory('${Platform.environment['RUNNER_TEMP']}/engfun-screenshots');
                   await dir.create(recursive: true);
-                  await File('${dir.path}/home-${brightness.name}.png').writeAsBytes(bytes.buffer.asUint8List());
+                  await File('${dir.path}/$page-${brightness.name}.png').writeAsBytes(bytes.buffer.asUint8List());
                   image.dispose();
                 });
+                }
               }
               tester.binding.platformDispatcher.clearPlatformBrightnessTestValue();
             });
