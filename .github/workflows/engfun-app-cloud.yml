@@ -70,6 +70,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/engfun-fonts"
           curl -fL --retry 3 https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf -o "$RUNNER_TEMP/engfun-fonts/NotoSansCJKsc-Regular.otf"
           test -s "$RUNNER_TEMP/engfun-fonts/NotoSansCJKsc-Regular.otf"
+          curl -fL --retry 3 https://raw.githubusercontent.com/google/fonts/main/ofl/notosans/NotoSans%5Bwdth%2Cwght%5D.ttf -o "$RUNNER_TEMP/engfun-fonts/NotoSans.ttf"
+          test -s "$RUNNER_TEMP/engfun-fonts/NotoSans.ttf"
           cat > test/home_capture_test.dart <<'DART'
           import 'dart:io';
           import 'dart:ui' as ui;
@@ -92,6 +94,8 @@ jobs:
                   final loader = FontLoader(family)..addFont(Future.value(font));
                   await loader.load();
                 }
+                final ipa = FontLoader('EngfunIPA')..addFont(Future.value(ByteData.sublistView(await File('$root/engfun-fonts/NotoSans.ttf').readAsBytes())));
+                await ipa.load();
                 final icons = FontLoader('MaterialIcons')..addFont(Future.value(ByteData.sublistView(await File('$root/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf').readAsBytes())));
                 await icons.load();
               });
