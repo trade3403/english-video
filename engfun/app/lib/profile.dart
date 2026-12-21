@@ -35,7 +35,8 @@ class _ProfilePageState extends State<ProfilePage> {
       builder: (_) => _ProfileEditDialog(current: current),
     );
     if (updated == null || !mounted) return;
-    setState(() => profile = Future.value(updated));
+    final nextProfile = Future<LocalProfile>.value(updated);
+    setState(() { profile = nextProfile; });
   }
 
   Widget section(BuildContext context, String title, List<Widget> items) => Padding(
@@ -50,7 +51,10 @@ class _ProfilePageState extends State<ProfilePage> {
   Widget build(BuildContext context) => FutureBuilder<LocalProfile>(
     future: profile,
     builder: (context, snapshot) {
-      if (snapshot.hasError) { return Center(child: TextButton(onPressed: () => setState(() => profile = LocalProfile.load()), child: const Text('读取失败，重试'))); }
+      if (snapshot.hasError) { return Center(child: TextButton(onPressed: () {
+        final nextProfile = LocalProfile.load();
+        setState(() { profile = nextProfile; });
+      }, child: const Text('读取失败，重试'))); }
       if (!snapshot.hasData) { return const Center(child: CircularProgressIndicator()); }
       final current = snapshot.data!;
       final colors = Theme.of(context).colorScheme;
