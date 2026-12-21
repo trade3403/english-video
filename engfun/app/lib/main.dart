@@ -81,7 +81,7 @@ class _ShellState extends State<Shell> {
     ],
   );
 
-  Widget home() => ListView(
+  Widget home() => Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 760), child: ListView(
     padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),
     children: [
       Stack(children: [
@@ -111,16 +111,16 @@ class _ShellState extends State<Shell> {
       ),
       const SizedBox(height: 12),
       GridView.count(
-        crossAxisCount: 4, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
-        mainAxisSpacing: 6, crossAxisSpacing: 6, childAspectRatio: 1.12,
+        crossAxisCount: MediaQuery.sizeOf(context).width < 360 || MediaQuery.textScalerOf(context).scale(14) > 20 ? 2 : 4, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
+        mainAxisSpacing: 6, crossAxisSpacing: 6, mainAxisExtent: MediaQuery.textScalerOf(context).scale(14) > 20 ? 116 : 92,
         children: List.generate(features.length, (i) => Material(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(16), child: InkWell(
           borderRadius: BorderRadius.circular(16),
           onTap: () => openFeature(features[i]),
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(icons[i], size: 30, color: featureColors[i]),
             const SizedBox(height: 8),
-            Text(features[i], textAlign: TextAlign.center, style: Theme.of(context).textTheme.labelLarge),
-          ]),
+            Flexible(child: Text(features[i], textAlign: TextAlign.center, style: Theme.of(context).textTheme.labelLarge)),
+          ])),
         ))),
       ),
       const SizedBox(height: 12),
@@ -136,7 +136,7 @@ class _ShellState extends State<Shell> {
         },
       ),
     ],
-  );
+  )));
 
   @override
   Widget build(BuildContext context) => Scaffold(
