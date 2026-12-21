@@ -331,6 +331,7 @@ jobs:
                 }
                 Future<void> tap(String label) async {
                   final finder = find.text(label);
+                  expect(finder, findsOneWidget, reason: 'Missing or ambiguous capture action: $label');
                   await tester.ensureVisible(finder);
                   await tester.tap(finder);
                   await tester.pumpAndSettle();
@@ -350,15 +351,22 @@ jobs:
                 }
                 expect(find.text('本次正确 4 / 5'), findsOneWidget);
                 await capture('word-quiz-result');
-                // Quiz schedules the tested word; use an independent due word for review.
-                store.toggle('repeat');
-                await mount(VocabularyReviewPage(store: store));
+                // All quiz words have been scheduled, including repeat.
+                // Seed a separate review scenario with exactly one unscheduled favorite.
+                expect(store.quizAttempts, quizQuestions.length);
+                expect(store.dueWords(), isEmpty);
+                final reviewStore = VideoStudyStore()..toggle('repeat');
+                expect(reviewStore.dueWords(), ['repeat']);
+                await mount(VocabularyReviewPage(store: reviewStore));
+                expect(find.text('repeat'), findsOneWidget);
+                expect(find.text('显示释义'), findsOneWidget);
                 expect(find.text('重复'), findsNothing);
                 await capture('word-review-recall');
                 await tap('显示释义');
                 expect(find.text('重复'), findsOneWidget);
                 await capture('word-review');
                 await tap('记得');
+                expect(reviewStore.dueWords(), isEmpty);
                 expect(find.text('今天没有到期单词'), findsOneWidget);
                 await capture('word-review-empty');
                 await mount(const ListeningQuizPage(lesson: ListeningLesson(title: 'At the Coffee Shop', translation: '在咖啡店', category: '日常生活', level: 'A2', duration: '03:20', description: 'Demo')));
