@@ -74,7 +74,7 @@ class _SpeakingPageState extends State<SpeakingPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('AI口语练习'), actions: [IconButton(tooltip: '清空对话', onPressed: () => setState(() { messages..clear()..add(const SpeakingMessage(text: 'Hello! I’m your English practice partner. What would you like to talk about today?', fromUser: false)); }), icon: const Icon(Icons.refresh))]),
+    appBar: AppBar(title: const Text('AI口语练习'), actions: [IconButton(tooltip: '清空对话', onPressed: sending ? null : () => setState(() { latestAssessment = null; serviceError = null; messages..clear()..add(const SpeakingMessage(text: 'Hello! I’m your English practice partner. What would you like to talk about today?', fromUser: false)); }), icon: const Icon(Icons.refresh))]),
     body: Column(children: [
       Padding(padding: const EdgeInsets.all(12), child: Wrap(spacing: 8, children: prompts.map((p) => ActionChip(label: Text(p), onPressed: () => send(p))).toList())),
       if (latestAssessment != null) Card(margin: const EdgeInsets.symmetric(horizontal: 16), child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -84,8 +84,8 @@ class _SpeakingPageState extends State<SpeakingPage> {
         const Text('本地文本启发式评估，不代表真实发音准确率。', style: TextStyle(fontSize: 11)),
       ]))),
       if (serviceError != null) Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Text(serviceError!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
-      Expanded(child: ListView.builder(padding: const EdgeInsets.all(16), itemCount: messages.length, itemBuilder: (context, index) {
-        final message = messages[index];
+      Expanded(child: ListView.builder(reverse: true, padding: const EdgeInsets.all(16), itemCount: messages.length, itemBuilder: (context, index) {
+        final message = messages[messages.length - 1 - index];
         return Align(alignment: message.fromUser ? Alignment.centerRight : Alignment.centerLeft, child: Container(
           constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .78),
           margin: const EdgeInsets.symmetric(vertical: 6),

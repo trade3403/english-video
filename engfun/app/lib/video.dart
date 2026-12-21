@@ -63,7 +63,7 @@ class _VideoDetailState extends State<VideoDetail> with WidgetsBindingObserver {
   bool busy = false;
   int generation = 0;
   int gap = 0;
-  List<SubtitleCue> get available => demoSubtitles.where((c) => c.start < (controller?.value.duration ?? Duration.zero)).toList();
+  List<SubtitleCue> available = const [];
 
   void cancelRepeat() { generation++; repeat.stop(); }
 
@@ -115,6 +115,7 @@ class _VideoDetailState extends State<VideoDetail> with WidgetsBindingObserver {
     final old = controller;
     old?.removeListener(tick);
     controller = null;
+    available = const [];
     await old?.dispose();
     if (!mounted) return;
     final next = VideoPlayerController.networkUrl(Uri.parse(demoUrl));
@@ -127,7 +128,10 @@ class _VideoDetailState extends State<VideoDetail> with WidgetsBindingObserver {
       if (saved != null && saved < next.value.duration) await next.seekTo(saved);
       if (!mounted || controller != next) return;
       next.addListener(tick);
-      setState(() => loading = false);
+      setState(() {
+        available = demoSubtitles.where((c) => c.start < next.value.duration).toList(growable: false);
+        loading = false;
+      });
     } catch (_) {
       if (mounted && controller == next) setState(() { loading = false; failed = true; });
     }
