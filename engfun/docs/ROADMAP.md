@@ -57,3 +57,5 @@ F03 accepted (50595285117). Next F04 video learning. Home screenshot capture pas
 2026-12-21: F09.1 CI 50754322303 passed at 2aada44d27007cbeab7fde81cad724c0e8b7eaed. Analyze clean, 33 tests plus 1 screenshot test passed, Gradle 52.6s, APK built. Local profile and five-tab navigation accepted. No account backend. Next F09.2 learning history.
 
 2026-12-21: F09.2 CI 50756508091 passed at f7a51054149dcbd531959901cfa6b5b2b460d640. Analyze clean, 34 tests plus 1 screenshot test passed, Gradle 52.2s, APK built. Unified local history displays existing video, vocabulary, listening and grammar records; reading and speaking duration not tracked. Next F09.3 study plan.
+
+2026-12-21: F09.3 CI 50758839189 passed at fd298b840b3837e2fff77f2dd1998cbe5c759d41. Analyze clean, 35 tests plus 1 screenshot test passed, Gradle 62.7s, APK built. Daily goals and manual checklist persistence accepted. Actual learning duration not tracked. Next F09.4 settings.
