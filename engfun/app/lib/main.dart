@@ -110,8 +110,8 @@ class _ShellState extends State<Shell> {
         ]),
       ),
       const SizedBox(height: 12),
-      GridView.count(
-        crossAxisCount: MediaQuery.sizeOf(context).width < 360 || MediaQuery.textScalerOf(context).scale(14) > 20 ? 2 : 4, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
+      LayoutBuilder(builder: (context, constraints) => GridView.count(
+        crossAxisCount: constraints.maxWidth < 324 || MediaQuery.textScalerOf(context).scale(14) > 20 ? 2 : 4, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
         mainAxisSpacing: 6, crossAxisSpacing: 6, childAspectRatio: MediaQuery.textScalerOf(context).scale(14) > 20 ? 1.0 : 1.12,
         children: List.generate(features.length, (i) => Material(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(16), child: InkWell(
           borderRadius: BorderRadius.circular(16),
@@ -122,7 +122,7 @@ class _ShellState extends State<Shell> {
             Flexible(child: Text(features[i], textAlign: TextAlign.center, style: Theme.of(context).textTheme.labelLarge)),
           ])),
         ))),
-      ),
+      )),
       const SizedBox(height: 12),
       FutureBuilder<List<Course>>(
         future: courses,
