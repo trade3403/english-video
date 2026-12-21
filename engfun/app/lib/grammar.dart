@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'media_course_ui.dart';
 
 class GrammarLesson {
   const GrammarLesson({required this.title, required this.translation, required this.level, required this.summary, required this.examples});
@@ -33,14 +34,15 @@ class _GrammarPageState extends State<GrammarPage> {
   Widget build(BuildContext context) {
     final lessons = filterGrammarLessons(level: level, query: query);
     return Scaffold(appBar: AppBar(title: const Text('语法课堂'), actions: [IconButton(tooltip: '语法统计', icon: const Icon(Icons.bar_chart), onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const GrammarStatsPage()))), IconButton(tooltip: '错题及收藏', icon: const Icon(Icons.bookmarks_outlined), onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const GrammarSavedPage())))]), body: ListView(padding: const EdgeInsets.all(16), children: [
-      Text('英语语法课程', style: Theme.of(context).textTheme.headlineSmall),
-      const Text('按难度循序学习 · 示例课程'),
+      const MediaCourseBanner(title: '英语语法课程', subtitle: '按难度循序学习 · 示例课程', icon: Icons.school_outlined),
       const SizedBox(height: 12),
       TextField(onChanged: (v) => setState(() => query = v), decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: '搜索语法主题或中文', border: OutlineInputBorder())),
       const SizedBox(height: 12),
       Wrap(spacing: 8, children: ['全部', 'A2', 'B1', 'B2'].map((v) => ChoiceChip(label: Text(v), selected: level == v, onSelected: (_) => setState(() => level = v))).toList()),
+      const SizedBox(height: 8),
       Text('共 ${lessons.length} 个主题'),
-      for (final lesson in lessons) Card(child: ListTile(title: Text(lesson.title), subtitle: Text('${lesson.translation} · ${lesson.level}'), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => GrammarDetailPage(lesson: lesson))))),
+      const SizedBox(height: 8),
+      for (final lesson in lessons) MediaCourseTile(title: lesson.title, translation: lesson.translation, metadata: '${lesson.level} · ${grammarQuestionBank[lesson.title]?.length ?? 0} 道练习', icon: Icons.school_outlined, onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => GrammarDetailPage(lesson: lesson)))),
       if (lessons.isEmpty) const Padding(padding: EdgeInsets.all(24), child: Text('没有匹配的语法主题')),
     ]));
   }
@@ -51,15 +53,16 @@ class GrammarDetailPage extends StatelessWidget {
   final GrammarLesson lesson;
   @override
   Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text('语法知识点')), body: ListView(padding: const EdgeInsets.all(20), children: [
-    Text(lesson.title, style: Theme.of(context).textTheme.headlineMedium),
-    Text('${lesson.translation} · ${lesson.level}'),
-    const Divider(),
-    Text('用法说明', style: Theme.of(context).textTheme.titleMedium),
-    Text(lesson.summary),
-    FilledButton(onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => GrammarPracticePage(lesson: lesson))), child: const Text('开始语法练习')),
+    MediaCourseBanner(title: lesson.title, subtitle: '${lesson.translation} · ${lesson.level}', icon: Icons.school_outlined),
     const SizedBox(height: 16),
-    Text('例句', style: Theme.of(context).textTheme.titleMedium),
-    for (final example in lesson.examples) ListTile(leading: const Icon(Icons.check_circle_outline), title: Text(example)),
+    Text('用法说明', style: Theme.of(context).textTheme.titleLarge),
+    const SizedBox(height: 8),
+    Text(lesson.summary, style: const TextStyle(height: 1.5)),
+    const SizedBox(height: 12),
+    FilledButton.icon(onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => GrammarPracticePage(lesson: lesson))), icon: const Icon(Icons.quiz_outlined), label: const Text('开始语法练习')),
+    const SizedBox(height: 16),
+    Text('例句', style: Theme.of(context).textTheme.titleLarge),
+    for (final example in lesson.examples) Card(elevation: 0, color: Theme.of(context).colorScheme.surfaceContainerLow, child: ListTile(leading: const Icon(Icons.check_circle_outline), title: Text(example, style: const TextStyle(height: 1.4)))),
   ]));
 }
 
@@ -118,9 +121,12 @@ class _GrammarPracticePageState extends State<GrammarPracticePage> {
       ])));
     }
     final question = questions[index];
-    return Scaffold(appBar: AppBar(title: Text('练习 ${index + 1} / ${questions.length}')), body: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    return Scaffold(appBar: AppBar(title: Text('练习 ${index + 1} / ${questions.length}')), body: SafeArea(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Expanded(child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 8), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      LinearProgressIndicator(value: (index + 1) / questions.length, semanticsLabel: '练习进度'),
+      const SizedBox(height: 12),
       Text(widget.lesson.title, style: Theme.of(context).textTheme.titleMedium),
-      const SizedBox(height: 24),
+      const SizedBox(height: 12),
       Text(question.prompt, style: Theme.of(context).textTheme.headlineSmall),
       const SizedBox(height: 16),
       for (var i = 0; i < question.options.length; i++)
@@ -130,11 +136,11 @@ class _GrammarPracticePageState extends State<GrammarPracticePage> {
         if (mounted) setState(() => favorite = saved);
       }, icon: Icon(favorite ? Icons.star : Icons.star_border), label: const Text('收藏或取消收藏')),
       if (submitted) Text('${selected == question.answerIndex ? '回答正确' : '回答错误'} · ${question.explanation}'),
-      const Spacer(),
-      FilledButton(onPressed: selected < 0 ? null : () => setState(() {
+      ]))),
+      Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 12), child: FilledButton(onPressed: selected < 0 ? null : () => setState(() {
         if (!submitted) { submitted = true; GrammarStats.record(selected == question.answerIndex); if (selected == question.answerIndex) { score++; } else { GrammarSavedStore.recordWrong(question.prompt); } }
         else { index++; selected = -1; submitted = false; favorite = false; }
-      }), child: Text(submitted ? (index + 1 == questions.length ? '查看结果' : '下一题') : '提交答案')),
+      }), child: Text(submitted ? (index + 1 == questions.length ? '查看结果' : '下一题') : '提交答案'))),
     ])));
   }
 }
