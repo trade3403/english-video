@@ -139,6 +139,14 @@ jobs:
         with:
           path: ${{ runner.temp }}/engfun-device-apk
           key: engfun-device-apk-${{ github.sha }}
+      - name: Publish Android test APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="engfun-test-${GITHUB_SHA:0:12}"
+          gh release create "$tag" "$RUNNER_TEMP/engfun-device-apk/app-debug.apk" "$RUNNER_TEMP/engfun-device-apk/SHA256SUMS" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Engfun Android device test $tag" --notes "Debug APK for physical device testing. Not production signed."
       - name: Commit rendered screenshots
         if: success()
         shell: bash
