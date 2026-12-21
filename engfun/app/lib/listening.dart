@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import 'listening_quiz.dart';
+import 'media_course_ui.dart';
 
 class ListeningLesson {
   const ListeningLesson({required this.title, required this.translation, required this.category, required this.level, required this.duration, required this.description});
@@ -36,8 +37,7 @@ class _ListeningPageState extends State<ListeningPage> {
   Widget build(BuildContext context) {
     final lessons = filterListeningLessons(category: category, level: level, query: query);
     return Scaffold(appBar: AppBar(title: const Text('听力训练')), body: ListView(padding: const EdgeInsets.all(16), children: [
-      Text('听力课程', style: Theme.of(context).textTheme.headlineSmall),
-      const Text('分级听力练习 · 示例课程'),
+      const MediaCourseBanner(title: '听懂真实语境', subtitle: '分级听力练习 · 示例课程\n正式课程音频待接入', icon: Icons.headphones),
       const SizedBox(height: 12),
       TextField(onChanged: (v) => setState(() => query = v), decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: '搜索听力课程', border: OutlineInputBorder())),
       const SizedBox(height: 12),
@@ -46,14 +46,12 @@ class _ListeningPageState extends State<ListeningPage> {
       const SizedBox(height: 8),
       Text('找到 ${lessons.length} 节课程'),
       if (lessons.isEmpty) const Padding(padding: EdgeInsets.all(24), child: Center(child: Text('没有符合条件的课程'))),
-      for (final lesson in lessons) Card(child: ListTile(
-        leading: const CircleAvatar(child: Icon(Icons.headphones)),
-        title: Text(lesson.title),
-        subtitle: Text('${lesson.translation}\n${lesson.category} · ${lesson.level} · ${lesson.duration}'),
-        isThreeLine: true,
-        trailing: const Icon(Icons.chevron_right),
+      const SizedBox(height: 8),
+      for (final lesson in lessons) MediaCourseTile(
+        title: lesson.title, translation: lesson.translation, metadata: '${lesson.category} · ${lesson.level} · ${lesson.duration}',
+        icon: Icons.headphones,
         onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ListeningDetailPage(lesson: lesson))),
-      )),
+      ),
     ]));
   }
 }
@@ -63,12 +61,10 @@ class ListeningDetailPage extends StatelessWidget {
   final ListeningLesson lesson;
   @override
   Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text('听力课程详情')), body: ListView(padding: const EdgeInsets.all(20), children: [
-    Container(height: 180, decoration: BoxDecoration(color: Theme.of(context).colorScheme.primaryContainer, borderRadius: BorderRadius.circular(20)), child: const Icon(Icons.headphones, size: 72)),
-    const SizedBox(height: 20),
-    Text(lesson.title, style: Theme.of(context).textTheme.headlineSmall),
-    Text(lesson.translation),
-    Text('${lesson.category} · ${lesson.level} · ${lesson.duration}'),
+    MediaCourseBanner(title: lesson.title, subtitle: '${lesson.translation}\n${lesson.category} · ${lesson.level} · ${lesson.duration} · 示例课程', icon: Icons.headphones),
     const SizedBox(height: 12),
+    Text('学习目标', style: Theme.of(context).textTheme.titleLarge),
+    const SizedBox(height: 8),
     Text(lesson.description),
     const Divider(),
     AudioLessonPlayer(lesson: lesson),
@@ -147,10 +143,9 @@ class _AudioLessonPlayerState extends State<AudioLessonPlayer> with WidgetsBindi
       else
         ValueListenableBuilder<VideoPlayerValue>(valueListenable: player, builder: (context, value, _) => Column(children: [
           Slider(value: value.position.inMilliseconds.clamp(0, value.duration.inMilliseconds).toDouble(), max: value.duration.inMilliseconds > 0 ? value.duration.inMilliseconds.toDouble() : 1, onChanged: (v) => player.seekTo(Duration(milliseconds: v.round()))),
-          Row(children: [
+          Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
             IconButton(tooltip: value.isPlaying ? '暂停音频' : '播放音频', onPressed: () => value.isPlaying ? player.pause() : player.play(), icon: Icon(value.isPlaying ? Icons.pause_circle : Icons.play_circle, size: 34)),
             Text('${format(value.position)} / ${format(value.duration)}'),
-            const Spacer(),
             DropdownButton<double>(value: speed, items: [0.5, 0.75, 1.0, 1.25, 1.5, 2.0].map((v) => DropdownMenuItem(value: v, child: Text('${v}x'))).toList(), onChanged: (v) { if (v != null) { setState(() => speed = v); player.setPlaybackSpeed(v); } }),
           ]),
           if (value.hasError) TextButton(onPressed: load, child: const Text('播放出错，重试')),

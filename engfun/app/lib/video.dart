@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
+import 'media_course_ui.dart';
 import 'subtitles.dart';
 import 'video_study.dart';
 import 'sentence_repeat.dart';
@@ -30,20 +31,22 @@ class _VideoPageState extends State<VideoPage> {
   Widget build(BuildContext context) {
     final items = sampleVideos.where((v) => (category == '全部' || v.category == category) && (level == '全部' || v.level == level)).toList();
     return Scaffold(appBar: AppBar(title: const Text('视频精听'), actions: [IconButton(tooltip: '学习记录', icon: const Icon(Icons.history), onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => VideoStudyPage(store: videoStudy))))]), body: ListView(padding: const EdgeInsets.all(16), children: [
-      const Text('示例课程 · 使用独立测试视频'),
+      const MediaCourseBanner(title: '跟着视频练英语', subtitle: '分级课程 · 双语字幕 · 逐句精听\n示例课程，使用独立测试视频', icon: Icons.play_circle_outline),
       const SizedBox(height: 12),
       Wrap(spacing: 8, children: ['全部', '科技', '生活'].map((v) => ChoiceChip(label: Text(v), selected: category == v, onSelected: (_) => setState(() => category = v))).toList()),
       Row(children: [
         const Text('难度：'),
         DropdownButton<String>(value: level, items: ['全部', 'A2', 'B1', 'B2'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(), onChanged: (v) => setState(() => level = v!)),
       ]),
+      const SizedBox(height: 12),
+      Text('找到 ${items.length} 节课程', style: Theme.of(context).textTheme.titleMedium),
+      const SizedBox(height: 8),
       if (items.isEmpty) const Padding(padding: EdgeInsets.all(24), child: Center(child: Text('暂无匹配课程'))),
-      for (final v in items) Card(child: ListTile(
-        leading: const Icon(Icons.play_circle_outline, size: 36),
-        title: Text(v.title), subtitle: Text('${v.translation}\n${v.category} · ${v.level} · ${v.duration}'),
-        trailing: const Icon(Icons.chevron_right),
+      for (final v in items) MediaCourseTile(
+        title: v.title, translation: v.translation, metadata: '${v.category} · ${v.level} · ${v.duration}',
+        icon: Icons.play_circle_outline,
         onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => VideoDetail(lesson: v))),
-      )),
+      ),
     ]));
   }
 }
@@ -163,6 +166,11 @@ class _VideoDetailState extends State<VideoDetail> with WidgetsBindingObserver {
     final lesson = widget.lesson;
     final player = controller;
     return Scaffold(appBar: AppBar(title: const Text('视频课程')), body: ListView(padding: const EdgeInsets.all(16), children: [
+      Text(lesson.title, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
+      const SizedBox(height: 4),
+      Text(lesson.translation),
+      Text('${lesson.level} · ${lesson.duration} · 示例课程', style: Theme.of(context).textTheme.bodySmall),
+      const SizedBox(height: 16),
       AspectRatio(aspectRatio: 16/9, child: Container(decoration: BoxDecoration(color: Colors.black87, borderRadius: BorderRadius.circular(16)), child: ClipRRect(borderRadius: BorderRadius.circular(16), child:
         loading ? const Center(child: CircularProgressIndicator()) :
         failed ? Center(child: TextButton(onPressed: load, child: const Text('加载失败，重试', style: TextStyle(color: Colors.white)))) :
@@ -173,10 +181,9 @@ class _VideoDetailState extends State<VideoDetail> with WidgetsBindingObserver {
         ValueListenableBuilder<VideoPlayerValue>(valueListenable: player, builder: (context, value, _) => Column(children: [
           if (value.hasError) TextButton(onPressed: load, child: const Text('播放失败，重试')),
           Slider(value: value.position.inMilliseconds.clamp(0, value.duration.inMilliseconds).toDouble(), max: value.duration.inMilliseconds > 0 ? value.duration.inMilliseconds.toDouble() : 1, onChanged: busy ? null : (v) { setState(cancelRepeat); player.seekTo(Duration(milliseconds: v.round())); }),
-          Row(children: [
+          Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
             IconButton(tooltip: value.isPlaying ? '暂停' : '播放', icon: Icon(value.isPlaying ? Icons.pause : Icons.play_arrow), onPressed: () { setState(cancelRepeat); if (value.isPlaying || busy) { player.pause(); } else { player.play(); } }),
             Text('${value.position.inSeconds}s / ${value.duration.inSeconds}s'),
-            const Spacer(),
             DropdownButton<double>(value: speed, items: [0.5, 0.75, 1.0, 1.25, 1.5, 2.0].map((v) => DropdownMenuItem(value: v, child: Text('${v}x'))).toList(), onChanged: (v) { if (v != null) { setState(() => speed = v); player.setPlaybackSpeed(v); } }),
           ]),
         ])),
@@ -197,13 +204,12 @@ class _VideoDetailState extends State<VideoDetail> with WidgetsBindingObserver {
           ]),
         ]))),
       const SizedBox(height: 16),
-      Text(lesson.title, style: Theme.of(context).textTheme.headlineSmall),
-      Text(lesson.translation),
-      Text('${lesson.level} · ${lesson.duration} · 示例课程'),
-      const Text('测试视频与课程内容无关，仅用于播放器验证。'),
+      Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainerLow, borderRadius: BorderRadius.circular(14),
+      ), child: const Text('测试视频与课程内容无关，仅用于播放器验证。')),
       const Divider(),
-      Row(children: [
-        const Expanded(child: Text('双语字幕 · 示例时间轴')),
+      Wrap(spacing: 12, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        Text('双语字幕 · 示例时间轴', style: Theme.of(context).textTheme.titleMedium),
         DropdownButton<SubtitleMode>(value: subtitleMode, items: SubtitleMode.values.map((m) => DropdownMenuItem(value: m, child: Text(m.label))).toList(), onChanged: (m) { if (m != null) setState(() => subtitleMode = m); }),
       ]),
       const Text('演示字幕与测试视频无关，正式课程字幕待接入。'),
