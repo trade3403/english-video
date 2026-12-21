@@ -42,7 +42,9 @@ class _ListeningQuizPageState extends State<ListeningQuizPage> {
   @override
   Widget build(BuildContext context) {
     if (index >= questions.length) {
-      return Scaffold(appBar: AppBar(title: const Text('练习结果')), body: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+      return Scaffold(appBar: AppBar(title: const Text('练习结果')), body: SafeArea(child: ListView(padding: const EdgeInsets.all(24), children: [
+        const Icon(Icons.emoji_events_outlined, size: 64),
+        const SizedBox(height: 16),
         Text('得分：$score / ${questions.length}', style: Theme.of(context).textTheme.headlineMedium),
         Text('正确率：${(score / questions.length * 100).round()}%'),
         Text('累计听力正确率：${(store.listeningAccuracy * 100).round()}%'),
@@ -51,18 +53,21 @@ class _ListeningQuizPageState extends State<ListeningQuizPage> {
       ])));
     }
     final q = questions[index];
-    return Scaffold(appBar: AppBar(title: Text('听力练习 ${index + 1} / ${questions.length}')), body: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    return Scaffold(appBar: AppBar(title: Text('听力练习 ${index + 1} / ${questions.length}')), body: SafeArea(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Expanded(child: ListView(padding: const EdgeInsets.all(16), children: [
+      LinearProgressIndicator(value: (index + 1) / questions.length, semanticsLabel: '答题进度'),
+      const SizedBox(height: 16),
       Text(widget.lesson.title, style: Theme.of(context).textTheme.titleMedium),
       const SizedBox(height: 20),
       Text(q.prompt, style: Theme.of(context).textTheme.headlineSmall),
       const SizedBox(height: 16),
-      for (var i = 0; i < q.options.length; i++) Card(color: submitted && i == q.answerIndex ? Theme.of(context).colorScheme.primaryContainer : null, child: ListTile(title: Text(q.options[i]), leading: Icon(selected == i ? Icons.radio_button_checked : Icons.radio_button_unchecked), onTap: submitted ? null : () => setState(() => selected = i))),
+      for (var i = 0; i < q.options.length; i++) Card(elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: selected == i ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.outlineVariant)), color: submitted && i == q.answerIndex ? Theme.of(context).colorScheme.primaryContainer : Theme.of(context).colorScheme.surfaceContainerLow, child: ListTile(title: Text(q.options[i]), leading: Icon(submitted && i == q.answerIndex ? Icons.check_circle_outline : selected == i ? Icons.radio_button_checked : Icons.radio_button_unchecked), onTap: submitted ? null : () => setState(() => selected = i))),
       if (submitted) Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: Text('${selected == q.answerIndex ? '回答正确' : '回答错误'} · ${q.explanation}')),
-      const Spacer(),
-      FilledButton(onPressed: selected < 0 ? null : () => setState(() {
+      ])),
+      Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 12), child: FilledButton(onPressed: selected < 0 ? null : () => setState(() {
         if (!submitted) { submitted = true; final ok = selected == q.answerIndex; store.recordListeningAnswer(widget.lesson.title, q.prompt, ok); if (ok) { score++; } }
         else { index++; selected = -1; submitted = false; }
-      }), child: Text(submitted ? (index + 1 == questions.length ? '查看结果' : '下一题') : '提交答案')),
+      }), child: Text(submitted ? (index + 1 == questions.length ? '查看结果' : '下一题') : '提交答案'))),
     ])));
   }
 }

@@ -83,6 +83,11 @@ jobs:
           import 'package:shared_preferences/shared_preferences.dart';
           import 'package:engfun/main.dart';
           import 'package:engfun/data/repository.dart';
+          import 'package:engfun/vocabulary_quiz.dart';
+          import 'package:engfun/vocabulary_review.dart';
+          import 'package:engfun/listening_quiz.dart';
+          import 'package:engfun/listening.dart';
+          import 'package:engfun/video_study.dart';
 
           void main() {
             testWidgets('capture five tabs light and dark', (tester) async {
@@ -249,12 +254,56 @@ jobs:
                   }
                 }
               }
+              for (final brightness in Brightness.values) {
+                final store = VideoStudyStore()..toggle('learn');
+                final key = GlobalKey();
+                Future<void> mount(Widget page) async {
+                  await tester.pumpWidget(RepaintBoundary(key: key, child: MaterialApp(theme: ThemeData(colorSchemeSeed: const Color(0xff2563c9), brightness: brightness, useMaterial3: true), home: page)));
+                  await tester.pumpAndSettle();
+                }
+                Future<void> capture(String page) async {
+                  expect(tester.takeException(), isNull);
+                  await tester.runAsync(() async {
+                    final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+                    final image = await boundary.toImage(pixelRatio: 2);
+                    final bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!;
+                    await File('${Platform.environment['RUNNER_TEMP']}/engfun-screenshots/$page-${brightness.name}.png').writeAsBytes(bytes.buffer.asUint8List());
+                    image.dispose();
+                  });
+                }
+                Future<void> tap(String label) async {
+                  final finder = find.text(label);
+                  await tester.ensureVisible(finder);
+                  await tester.tap(finder);
+                  await tester.pumpAndSettle();
+                }
+                await mount(VocabularyQuizPage(store: store));
+                await capture('word-quiz');
+                await tap('欢迎');
+                await tap('提交答案');
+                expect(find.textContaining('回答错误'), findsOneWidget);
+                await capture('word-quiz-feedback');
+                // Quiz schedules the tested word; use an independent due word for review.
+                store.toggle('repeat');
+                await mount(VocabularyReviewPage(store: store));
+                await tap('显示释义');
+                expect(find.text('重复'), findsOneWidget);
+                await capture('word-review');
+                await tap('记得');
+                expect(find.text('今天没有到期单词'), findsOneWidget);
+                await capture('word-review-empty');
+                await mount(const ListeningQuizPage(lesson: ListeningLesson(title: 'At the Coffee Shop', translation: '在咖啡店', category: '日常生活', level: 'A2', duration: '03:20', description: 'Demo')));
+                await tap('A glass of water');
+                await tap('提交答案');
+                expect(find.textContaining('回答错误'), findsOneWidget);
+                await capture('listening-quiz-feedback');
+              }
               tester.binding.platformDispatcher.clearPlatformBrightnessTestValue();
             });
           }
           DART
           flutter test test/home_capture_test.dart
-          for page in home learning speaking vocabulary profile word-detail speaking-feedback video-list video-detail listening-list listening-detail reading grammar-list grammar-detail grammar-practice; do
+          for page in home learning speaking vocabulary profile word-detail speaking-feedback video-list video-detail listening-list listening-detail reading grammar-list grammar-detail grammar-practice word-quiz word-quiz-feedback word-review word-review-empty listening-quiz-feedback; do
             for mode in light dark; do test -s "$RUNNER_TEMP/engfun-screenshots/$page-$mode.png"; done
           done
           build_ok=false
