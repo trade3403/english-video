@@ -7,6 +7,7 @@ import 'video_study.dart';
 import 'listening.dart';
 import 'speaking.dart';
 import 'grammar.dart';
+import 'profile.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -136,7 +137,7 @@ class _ShellState extends State<Shell> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: index == 0 ? const Row(children: [Icon(Icons.language, color: Color(0xff2563c9)), SizedBox(width: 8), Text('Engfun', style: TextStyle(fontWeight: FontWeight.bold))]) : Text(labels[index]), actions: index == 0 ? [IconButton(tooltip: '搜索', onPressed: () => openFeature('搜索'), icon: const Icon(Icons.search)), IconButton(tooltip: '消息', onPressed: () => openFeature('消息'), icon: const Icon(Icons.notifications_none))] : null),
-    body: index == 0 ? home() : index == 1 ? ListView(children: features.map((f) => ListTile(title: Text(f), onTap: () => openFeature(f))).toList()) : index == 2 ? const SpeakingPage() : index == 3 ? const VocabularyPage() : Center(child: Text('${labels[index]} · 功能建设中')),
+    body: index == 0 ? home() : index == 1 ? ListView(children: features.map((f) => ListTile(title: Text(f), onTap: () => openFeature(f))).toList()) : index == 2 ? const SpeakingPage() : index == 3 ? const VocabularyPage() : const ProfilePage(),
     bottomNavigationBar: NavigationBar(selectedIndex: index, onDestinationSelected: (i) => setState(() => index = i), destinations: const [
       NavigationDestination(icon: Icon(Icons.home_outlined), label: '首页'),
       NavigationDestination(icon: Icon(Icons.auto_stories_outlined), label: '学习'),
