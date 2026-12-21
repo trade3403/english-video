@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'grammar.dart';
+import 'learning_history.dart';
 
 class LocalProfile {
   const LocalProfile(this.name, this.level);
@@ -67,6 +68,7 @@ class _ProfilePageState extends State<ProfilePage> {
           ])),
           IconButton(tooltip: '编辑个人资料', onPressed: () => edit(current), icon: const Icon(Icons.edit_outlined)),
         ]))),
+        ListTile(leading: const Icon(Icons.history), title: const Text('学习记录'), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const LearningHistoryPage()))),
         ListTile(leading: const Icon(Icons.bar_chart), title: const Text('语法学习统计'), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const GrammarStatsPage()))),
         ListTile(leading: const Icon(Icons.bookmarks_outlined), title: const Text('语法错题及收藏'), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const GrammarSavedPage()))),
         const ListTile(leading: Icon(Icons.info_outline), title: Text('关于 Engfun'), subtitle: Text('本地学习模式 · 暂未接入账户服务')),
