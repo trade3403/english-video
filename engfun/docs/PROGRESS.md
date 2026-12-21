@@ -54,3 +54,5 @@ Next: F02 home UI.
 2026-12-21: F08.2 grammar practice CI 50655673304 passed, commit 42e11fc83bb8b4210b20409a94593d719fce0a2a. Analyze clean, 30 tests and 1 capture test passed, Gradle 51.4s, APK built. Practice question bank and answer feedback tested; lesson detail practice entry still needs wiring (not present in current grammar.dart). Next F08.3 wrong answers and favorites. F07 multi-turn speaking regression coverage also remains incomplete. No artifacts.
 
 2026-12-21: F08.3 CI 50747949899 passed at d5049e3242c83ddd97055a125abf8d1d809f5ea1. Analyze clean, 31 tests plus 1 screenshot test passed, Gradle 74.4s, APK built. Local wrong answers and favorites storage tested; practice entry wired. Initial favorite indicator and cross-device sync remain limitations. Next F08.4 grammar statistics. No artifacts.
+
+2026-12-21: F08.4 CI 50750065046 passed at f2fbc904ea54a197b67559e908ecebb7d27163ca. Analyze clean, 32 tests plus 1 screenshot test passed, Gradle 63.8s, APK built. Local grammar statistics accepted at CI level. F08 basic CI complete; sample content and local-only storage remain. Next F09.1 profile. No artifacts.
