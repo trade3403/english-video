@@ -125,6 +125,27 @@ jobs:
                   await File('${dir.path}/$page-${brightness.name}.png').writeAsBytes(bytes.buffer.asUint8List());
                   image.dispose();
                 });
+                  if (tab == 'AI口语') {
+                    await tester.tap(find.text('Order a coffee'));
+                    await tester.pumpAndSettle();
+                    expect(find.text('How would you like your coffee?'), findsOneWidget);
+                    final feedback = find.text('口语表达反馈');
+                    await tester.ensureVisible(feedback);
+                    await tester.tap(feedback);
+                    await tester.pumpAndSettle();
+                    await tester.ensureVisible(find.text('本地文本启发式评估，不代表真实发音准确率。'));
+                    await tester.pumpAndSettle();
+                    expect(tester.takeException(), isNull);
+                    await tester.runAsync(() async {
+                      final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+                      final image = await boundary.toImage(pixelRatio: 2);
+                      final bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!;
+                      await File('${Platform.environment['RUNNER_TEMP']}/engfun-screenshots/speaking-feedback-${brightness.name}.png').writeAsBytes(bytes.buffer.asUint8List());
+                      image.dispose();
+                    });
+                    await tester.tap(find.byTooltip('清空对话'));
+                    await tester.pumpAndSettle();
+                  }
                   if (tab == '词汇') {
                     await tester.tap(find.text('learn'));
                     await tester.pumpAndSettle();
@@ -147,7 +168,7 @@ jobs:
           }
           DART
           flutter test test/home_capture_test.dart
-          for page in home learning speaking vocabulary profile word-detail; do
+          for page in home learning speaking vocabulary profile word-detail speaking-feedback; do
             for mode in light dark; do test -s "$RUNNER_TEMP/engfun-screenshots/$page-$mode.png"; done
           done
           build_ok=false
