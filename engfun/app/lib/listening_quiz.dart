@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'quiz_result.dart';
 import 'listening.dart';
 import 'video_study.dart';
 
@@ -42,15 +43,12 @@ class _ListeningQuizPageState extends State<ListeningQuizPage> {
   @override
   Widget build(BuildContext context) {
     if (index >= questions.length) {
-      return Scaffold(appBar: AppBar(title: const Text('练习结果')), body: SafeArea(child: ListView(padding: const EdgeInsets.all(24), children: [
-        const Icon(Icons.emoji_events_outlined, size: 64),
-        const SizedBox(height: 16),
-        Text('得分：$score / ${questions.length}', style: Theme.of(context).textTheme.headlineMedium),
-        Text('正确率：${(score / questions.length * 100).round()}%'),
-        Text('累计听力正确率：${(store.listeningAccuracy * 100).round()}%'),
-        Text('本课程错题：${store.listeningWrongAnswers.entries.where((e) => e.key.startsWith('${widget.lesson.title}::')).length} 条'),
-        FilledButton(onPressed: () => Navigator.pop(context), child: const Text('完成')),
-      ])));
+      return QuizResultPage(title: '练习结果', scoreLabel: '得分：$score / ${questions.length}',
+        correct: score, total: questions.length,
+        statistics: [
+          '累计听力正确率：${(store.listeningAccuracy * 100).round()}%',
+          '本课程错题：${store.listeningWrongAnswers.entries.where((e) => e.key.startsWith('${widget.lesson.title}::')).length} 条',
+        ]);
     }
     final q = questions[index];
     return Scaffold(appBar: AppBar(title: Text('听力练习 ${index + 1} / ${questions.length}')), body: SafeArea(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

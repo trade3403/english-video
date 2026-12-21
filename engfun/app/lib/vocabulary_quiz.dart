@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'quiz_result.dart';
 import 'video_study.dart';
 
 class QuizQuestion {
@@ -27,13 +28,9 @@ class _VocabularyQuizPageState extends State<VocabularyQuizPage> {
   @override
   Widget build(BuildContext context) {
     if (index >= quizQuestions.length) {
-      return Scaffold(appBar: AppBar(title: const Text('测试结果')), body: SafeArea(child: ListView(padding: const EdgeInsets.all(24), children: [
-        const Icon(Icons.emoji_events_outlined, size: 64),
-        const SizedBox(height: 16),
-        Text('本次正确 $correct / ${quizQuestions.length}', style: Theme.of(context).textTheme.headlineSmall),
-        Text('累计正确率 ${(widget.store.quizAccuracy * 100).toStringAsFixed(0)}%'),
-        FilledButton(onPressed: () => Navigator.pop(context), child: const Text('完成')),
-      ])));
+      return QuizResultPage(title: '测试结果', scoreLabel: '本次正确 $correct / ${quizQuestions.length}',
+        correct: correct, total: quizQuestions.length,
+        statistics: ['累计正确率 ${(widget.store.quizAccuracy * 100).toStringAsFixed(0)}%']);
     }
     final q = quizQuestions[index];
     return Scaffold(appBar: AppBar(title: Text('单词测试 ${index + 1} / ${quizQuestions.length}')), body: SafeArea(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

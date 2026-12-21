@@ -88,6 +88,7 @@ jobs:
           import 'package:engfun/listening_quiz.dart';
           import 'package:engfun/listening.dart';
           import 'package:engfun/video_study.dart';
+          import 'package:engfun/study_plan.dart';
 
           void main() {
             testWidgets('capture five tabs light and dark', (tester) async {
@@ -266,8 +267,20 @@ jobs:
                     await tester.pumpAndSettle();
                     expect(find.text('今日任务 1 / 6'), findsOneWidget);
                     await captureProfile('study-plan-progress');
-                    await tester.tap(planTask);
-                    await tester.pumpAndSettle();
+                    for (final task in StudyPlan.tasks.skip(1)) {
+                      final tile = find.widgetWithText(CheckboxListTile, task);
+                      await tester.ensureVisible(tile);
+                      await tester.tap(tile);
+                      await tester.pumpAndSettle();
+                    }
+                    expect(find.text('今日任务全部完成'), findsOneWidget);
+                    await captureProfile('study-plan-complete');
+                    for (final task in StudyPlan.tasks) {
+                      final tile = find.widgetWithText(CheckboxListTile, task);
+                      await tester.ensureVisible(tile);
+                      await tester.tap(tile);
+                      await tester.pumpAndSettle();
+                    }
                     expect(find.text('今日任务 0 / 6'), findsOneWidget);
                     await tester.pageBack();
                     await tester.pumpAndSettle();
@@ -328,9 +341,20 @@ jobs:
                 await tap('提交答案');
                 expect(find.textContaining('回答错误'), findsOneWidget);
                 await capture('word-quiz-feedback');
+                await tap('下一题');
+                for (var i = 1; i < quizQuestions.length; i++) {
+                  final q = quizQuestions[i];
+                  await tap(q.options[q.correctIndex]);
+                  await tap('提交答案');
+                  await tap(i == quizQuestions.length - 1 ? '查看结果' : '下一题');
+                }
+                expect(find.text('本次正确 4 / 5'), findsOneWidget);
+                await capture('word-quiz-result');
                 // Quiz schedules the tested word; use an independent due word for review.
                 store.toggle('repeat');
                 await mount(VocabularyReviewPage(store: store));
+                expect(find.text('重复'), findsNothing);
+                await capture('word-review-recall');
                 await tap('显示释义');
                 expect(find.text('重复'), findsOneWidget);
                 await capture('word-review');
@@ -342,13 +366,23 @@ jobs:
                 await tap('提交答案');
                 expect(find.textContaining('回答错误'), findsOneWidget);
                 await capture('listening-quiz-feedback');
+                await tap('下一题');
+                final questions = listeningQuestionBank['At the Coffee Shop']!;
+                for (var i = 1; i < questions.length; i++) {
+                  final q = questions[i];
+                  await tap(q.options[q.answerIndex]);
+                  await tap('提交答案');
+                  await tap(i == questions.length - 1 ? '查看结果' : '下一题');
+                }
+                expect(find.text('得分：2 / 3'), findsOneWidget);
+                await capture('listening-quiz-result');
               }
               tester.binding.platformDispatcher.clearPlatformBrightnessTestValue();
             });
           }
           DART
           flutter test test/home_capture_test.dart
-          for page in home learning speaking vocabulary profile word-detail speaking-feedback video-list video-detail listening-list listening-detail reading grammar-list grammar-detail grammar-practice word-quiz word-quiz-feedback word-review word-review-empty listening-quiz-feedback profile-edit profile-history profile-settings study-plan study-plan-progress; do
+          for page in home learning speaking vocabulary profile word-detail speaking-feedback video-list video-detail listening-list listening-detail reading grammar-list grammar-detail grammar-practice word-quiz word-quiz-feedback word-review word-review-empty listening-quiz-feedback profile-edit profile-history profile-settings study-plan study-plan-progress study-plan-complete word-quiz-result word-review-recall listening-quiz-result; do
             for mode in light dark; do test -s "$RUNNER_TEMP/engfun-screenshots/$page-$mode.png"; done
           done
           build_ok=false
