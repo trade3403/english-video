@@ -237,6 +237,34 @@ jobs:
                     await tester.tap(find.byTooltip('清空对话'));
                     await tester.pumpAndSettle();
                   }
+                  if (tab == '我的') {
+                    Future<void> captureProfile(String page) async {
+                      expect(tester.takeException(), isNull);
+                      await tester.runAsync(() async {
+                        final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+                        final image = await boundary.toImage(pixelRatio: 2);
+                        final bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!;
+                        await File('${Platform.environment['RUNNER_TEMP']}/engfun-screenshots/$page-${brightness.name}.png').writeAsBytes(bytes.buffer.asUint8List());
+                        image.dispose();
+                      });
+                    }
+                    await tester.tap(find.text('编辑个人资料'));
+                    await tester.pumpAndSettle();
+                    expect(find.byType(AlertDialog), findsOneWidget);
+                    await captureProfile('profile-edit');
+                    await tester.tap(find.text('取消'));
+                    await tester.pumpAndSettle();
+                    for (final route in ['学习记录', '设置']) {
+                      final target = find.text(route);
+                      await tester.scrollUntilVisible(target, 150);
+                      await tester.tap(target);
+                      await tester.pumpAndSettle();
+                      expect(find.text(route), findsOneWidget);
+                      await captureProfile(route == '学习记录' ? 'profile-history' : 'profile-settings');
+                      await tester.pageBack();
+                      await tester.pumpAndSettle();
+                    }
+                  }
                   if (tab == '词汇') {
                     await tester.tap(find.text('learn'));
                     await tester.pumpAndSettle();
@@ -258,7 +286,7 @@ jobs:
                 final store = VideoStudyStore()..toggle('learn');
                 final key = GlobalKey();
                 Future<void> mount(Widget page) async {
-                  await tester.pumpWidget(RepaintBoundary(key: key, child: MaterialApp(theme: ThemeData(colorSchemeSeed: const Color(0xff2563c9), brightness: brightness, useMaterial3: true), home: page)));
+                  await tester.pumpWidget(RepaintBoundary(key: key, child: MaterialApp(debugShowCheckedModeBanner: false, theme: ThemeData(colorSchemeSeed: const Color(0xff2563c9), brightness: brightness, useMaterial3: true), home: page)));
                   await tester.pumpAndSettle();
                 }
                 Future<void> capture(String page) async {
@@ -303,7 +331,7 @@ jobs:
           }
           DART
           flutter test test/home_capture_test.dart
-          for page in home learning speaking vocabulary profile word-detail speaking-feedback video-list video-detail listening-list listening-detail reading grammar-list grammar-detail grammar-practice word-quiz word-quiz-feedback word-review word-review-empty listening-quiz-feedback; do
+          for page in home learning speaking vocabulary profile word-detail speaking-feedback video-list video-detail listening-list listening-detail reading grammar-list grammar-detail grammar-practice word-quiz word-quiz-feedback word-review word-review-empty listening-quiz-feedback profile-edit profile-history profile-settings; do
             for mode in light dark; do test -s "$RUNNER_TEMP/engfun-screenshots/$page-$mode.png"; done
           done
           build_ok=false
