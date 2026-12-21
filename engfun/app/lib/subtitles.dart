@@ -14,8 +14,8 @@ class SubtitleCue {
 }
 
 const demoSubtitles = [
-  SubtitleCue(Duration(seconds: 0), Duration(seconds: 4), 'Hello, and welcome to today’s lesson.', '你好，欢迎来到今天的课程。'),
-  SubtitleCue(Duration(seconds: 4), Duration(seconds: 8), 'Let’s learn something new together.', '让我们一起学习新知识。'),
+  SubtitleCue(Duration(seconds: 0), Duration(seconds: 4), "Hello, and welcome to today's lesson.", '你好，欢迎来到今天的课程。'),
+  SubtitleCue(Duration(seconds: 4), Duration(seconds: 8), "Let's learn something new together.", '让我们一起学习新知识。'),
   SubtitleCue(Duration(seconds: 8), Duration(seconds: 12), 'Listen carefully and repeat the sentence.', '仔细听，并跟读这个句子。'),
 ];
 
@@ -39,7 +39,9 @@ class SubtitlePanel extends StatelessWidget {
       for (var i = 0; i < cues.length; i++)
         Card(
           key: ValueKey('cue-$i'),
-          color: i == active ? Theme.of(context).colorScheme.primaryContainer : null,
+          color: i == active ? Theme.of(context).colorScheme.primaryContainer : Theme.of(context).colorScheme.surfaceContainerLow,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
+          elevation: 0,
           child: ListTile(
             selected: i == active,
             leading: Text('${cues[i].start.inSeconds}s'),
