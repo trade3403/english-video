@@ -254,6 +254,23 @@ jobs:
                     await captureProfile('profile-edit');
                     await tester.tap(find.text('取消'));
                     await tester.pumpAndSettle();
+                    final planRoute = find.text('学习计划');
+                    await tester.ensureVisible(planRoute);
+                    await tester.tap(planRoute);
+                    await tester.pumpAndSettle();
+                    expect(find.text('今日任务 0 / 6'), findsOneWidget);
+                    await captureProfile('study-plan');
+                    final planTask = find.widgetWithText(CheckboxListTile, '每日时文');
+                    await tester.ensureVisible(planTask);
+                    await tester.tap(planTask);
+                    await tester.pumpAndSettle();
+                    expect(find.text('今日任务 1 / 6'), findsOneWidget);
+                    await captureProfile('study-plan-progress');
+                    await tester.tap(planTask);
+                    await tester.pumpAndSettle();
+                    expect(find.text('今日任务 0 / 6'), findsOneWidget);
+                    await tester.pageBack();
+                    await tester.pumpAndSettle();
                     for (final route in ['学习记录', '设置']) {
                       final target = find.text(route);
                       await tester.scrollUntilVisible(target, 150);
@@ -331,7 +348,7 @@ jobs:
           }
           DART
           flutter test test/home_capture_test.dart
-          for page in home learning speaking vocabulary profile word-detail speaking-feedback video-list video-detail listening-list listening-detail reading grammar-list grammar-detail grammar-practice word-quiz word-quiz-feedback word-review word-review-empty listening-quiz-feedback profile-edit profile-history profile-settings; do
+          for page in home learning speaking vocabulary profile word-detail speaking-feedback video-list video-detail listening-list listening-detail reading grammar-list grammar-detail grammar-practice word-quiz word-quiz-feedback word-review word-review-empty listening-quiz-feedback profile-edit profile-history profile-settings study-plan study-plan-progress; do
             for mode in light dark; do test -s "$RUNNER_TEMP/engfun-screenshots/$page-$mode.png"; done
           done
           build_ok=false
