@@ -78,11 +78,13 @@ jobs:
           import 'package:flutter/material.dart';
           import 'package:flutter/rendering.dart';
           import 'package:flutter_test/flutter_test.dart';
+          import 'package:shared_preferences/shared_preferences.dart';
           import 'package:engfun/main.dart';
           import 'package:engfun/data/repository.dart';
 
           void main() {
-            testWidgets('capture home light and dark', (tester) async {
+            testWidgets('capture five tabs light and dark', (tester) async {
+              SharedPreferences.setMockInitialValues(<String, Object>{});
               await tester.runAsync(() async {
                 final root = Platform.environment['RUNNER_TEMP']!;
                 final font = ByteData.sublistView(await File('$root/engfun-fonts/NotoSansCJKsc-Regular.otf').readAsBytes());
@@ -103,9 +105,12 @@ jobs:
                 await tester.pumpWidget(RepaintBoundary(key: key, child: EngfunApp(repository: MockLearningRepository())));
                 await tester.pumpAndSettle();
                 for (final tab in ['首页', '学习', 'AI口语', '词汇', '我的']) {
+                  debugPrint('Capturing $tab / ${brightness.name}');
                   await tester.tap(find.widgetWithText(NavigationDestination, tab));
                   await tester.pumpAndSettle();
                   expect(tester.takeException(), isNull);
+                  expect(find.byType(CircularProgressIndicator), findsNothing);
+                  expect(find.text('读取失败，重试'), findsNothing);
                   final page = ['home', 'learning', 'speaking', 'vocabulary', 'profile'][['首页', '学习', 'AI口语', '词汇', '我的'].indexOf(tab)];
                 await tester.runAsync(() async {
                   final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
@@ -123,6 +128,9 @@ jobs:
           }
           DART
           flutter test test/home_capture_test.dart
+          for page in home learning speaking vocabulary profile; do
+            for mode in light dark; do test -s "$RUNNER_TEMP/engfun-screenshots/$page-$mode.png"; done
+          done
           build_ok=false
           for attempt in 1 2 3; do
             echo "Android build attempt $attempt/3"
