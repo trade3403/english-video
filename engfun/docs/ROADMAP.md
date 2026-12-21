@@ -53,3 +53,5 @@ F03 accepted (50595285117). Next F04 video learning. Home screenshot capture pas
 2026-12-21: F08.3 CI 50747949899 passed at d5049e3242c83ddd97055a125abf8d1d809f5ea1. Analyze clean, 31 tests plus 1 screenshot test passed, Gradle 74.4s, APK built. Local wrong answers and favorites storage tested; practice entry wired. Initial favorite indicator and cross-device sync remain limitations. Next F08.4 grammar statistics. No artifacts.
 
 2026-12-21: F08.4 CI 50750065046 passed at f2fbc904ea54a197b67559e908ecebb7d27163ca. Analyze clean, 32 tests plus 1 screenshot test passed, Gradle 63.8s, APK built. Local grammar statistics accepted at CI level. F08 basic CI complete; sample content and local-only storage remain. Next F09.1 profile. No artifacts.
+
+2026-12-21: F09.1 CI 50754322303 passed at 2aada44d27007cbeab7fde81cad724c0e8b7eaed. Analyze clean, 33 tests plus 1 screenshot test passed, Gradle 52.6s, APK built. Local profile and five-tab navigation accepted. No account backend. Next F09.2 learning history.
