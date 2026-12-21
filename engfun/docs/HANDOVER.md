@@ -63,3 +63,5 @@ F03 accepted (50595285117); mock bilingual reading, translation toggle and vocab
 2026-12-21: F09.3 CI 50758839189 passed at fd298b840b3837e2fff77f2dd1998cbe5c759d41. Analyze clean, 35 tests plus 1 screenshot test passed, Gradle 62.7s, APK built. Daily goals and manual checklist persistence accepted. Actual learning duration not tracked. Next F09.4 settings.
 
 2026-12-21: F09.4 CI 50761399954 passed at 9901ff28be765dc8b9ade4b9796c4814a76497f1. Analyze clean, 36 tests plus 1 screenshot test passed, Gradle 47.3s, APK built. Theme preferences and about page accepted. F09 basic CI complete. Next F10.1 responsive UI and accessibility. Account sync and other preferences remain pending.
+
+2026-12-21: F10.1 CI 50766200877 passed at 095c029102ccb96f79e595068e4f3c1d7fc1cc89. Analyze clean, 37 tests plus 1 screenshot test passed, Gradle 75.7s, APK built. Responsive home layout tested; full visual reference matching and physical device validation remain pending. Next F10.2 resource management.
