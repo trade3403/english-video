@@ -5,6 +5,7 @@ import 'package:engfun/reading.dart';
 import 'package:engfun/video.dart';
 import 'package:engfun/subtitles.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   test('subtitle timeline boundaries', () {
@@ -49,12 +50,15 @@ void main() {
     expect(find.text('人工智能如何改变生活'), findsNothing);
   });
   testWidgets('home renders mock content and navigation', (tester) async {
+    SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(EngfunApp(repository: MockLearningRepository()));
     await tester.pumpAndSettle();
     expect(find.text('Engfun'), findsOneWidget);
     expect(find.text('Good morning.'), findsOneWidget);
     await tester.tap(find.text('我的'));
     await tester.pumpAndSettle();
-    expect(find.text('我的 · 功能建设中'), findsOneWidget);
+    expect(find.text('英语学习者'), findsOneWidget);
+    expect(find.text('本地学习档案'), findsOneWidget);
+    expect(find.byType(NavigationDestination), findsNWidgets(5));
   });
 }
