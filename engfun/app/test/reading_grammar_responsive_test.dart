@@ -38,6 +38,8 @@ void main() {
     });
     testWidgets('grammar wrong answer and next question fit narrow screen ${brightness.name}', (tester) async {
       SharedPreferences.setMockInitialValues({});
+      // Do not carry a Future bound to the preceding widget test's fake clock.
+      GrammarStats.pending = Future<void>.value();
       await mount(tester, GrammarPracticePage(lesson: grammarLessons.first));
       final answer = find.text('go');
       await tester.ensureVisible(answer);
@@ -53,7 +55,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('They ___ English on Mondays.'), findsOneWidget);
       expect(tester.takeException(), isNull);
-      await GrammarStats.pending;
+      await tester.runAsync(() async {
+        await GrammarStats.pending;
+        final stats = await GrammarStats.load();
+        expect(stats.total, 1);
+        expect(stats.correct, 0);
+        expect(await GrammarSavedStore.read(GrammarSavedStore.wrongKey), contains('She ___ to school every day.'));
+      });
     });
   }
 }
