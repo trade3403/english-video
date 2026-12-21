@@ -32,7 +32,7 @@ class _GrammarPageState extends State<GrammarPage> {
   @override
   Widget build(BuildContext context) {
     final lessons = filterGrammarLessons(level: level, query: query);
-    return Scaffold(appBar: AppBar(title: const Text('语法课堂'), actions: [IconButton(tooltip: '错题及收藏', icon: const Icon(Icons.bookmarks_outlined), onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const GrammarSavedPage())))]), body: ListView(padding: const EdgeInsets.all(16), children: [
+    return Scaffold(appBar: AppBar(title: const Text('语法课堂'), actions: [IconButton(tooltip: '语法统计', icon: const Icon(Icons.bar_chart), onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const GrammarStatsPage()))), IconButton(tooltip: '错题及收藏', icon: const Icon(Icons.bookmarks_outlined), onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const GrammarSavedPage())))]), body: ListView(padding: const EdgeInsets.all(16), children: [
       Text('英语语法课程', style: Theme.of(context).textTheme.headlineSmall),
       const Text('按难度循序学习 · 示例课程'),
       const SizedBox(height: 12),
@@ -132,7 +132,7 @@ class _GrammarPracticePageState extends State<GrammarPracticePage> {
       if (submitted) Text('${selected == question.answerIndex ? '回答正确' : '回答错误'} · ${question.explanation}'),
       const Spacer(),
       FilledButton(onPressed: selected < 0 ? null : () => setState(() {
-        if (!submitted) { submitted = true; if (selected == question.answerIndex) { score++; } else { GrammarSavedStore.recordWrong(question.prompt); } }
+        if (!submitted) { submitted = true; GrammarStats.record(selected == question.answerIndex); if (selected == question.answerIndex) { score++; } else { GrammarSavedStore.recordWrong(question.prompt); } }
         else { index++; selected = -1; submitted = false; favorite = false; }
       }), child: Text(submitted ? (index + 1 == questions.length ? '查看结果' : '下一题') : '提交答案')),
     ])));
@@ -182,6 +182,57 @@ class GrammarSavedPage extends StatelessWidget {
             for (final q in grammarQuestionBank.values.expand((items) => items).where((q) => groups[i].contains(q.prompt)))
               ListTile(title: Text(q.prompt), subtitle: Text('${q.options[q.answerIndex]} · ${q.explanation}')),
           ],
+        ]);
+      },
+    ),
+  );
+}
+
+class GrammarStats {
+  const GrammarStats(this.total, this.correct);
+  final int total, correct;
+  int get accuracy => total == 0 ? 0 : (correct * 100 / total).round();
+  static const key = 'grammar_stats_v1';
+  static Future<GrammarStats> load() async {
+    final prefs = await SharedPreferences.getInstance();
+    final values = prefs.getStringList(key) ?? [];
+    if (values.length != 2) { return const GrammarStats(0, 0); }
+    final total = int.tryParse(values[0]) ?? 0;
+    final correct = int.tryParse(values[1]) ?? 0;
+    if (total < 0 || correct < 0 || correct > total) { return const GrammarStats(0, 0); }
+    return GrammarStats(total, correct);
+  }
+
+  static Future<void> pending = Future<void>.value();
+  static Future<void> record(bool correct) {
+    final next = pending.then((_) async {
+      final previous = await load();
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(key, ['${previous.total + 1}', '${previous.correct + (correct ? 1 : 0)}']);
+    });
+    pending = next.catchError((Object error) {});
+    return next;
+  }
+}
+
+class GrammarStatsPage extends StatelessWidget {
+  const GrammarStatsPage({super.key});
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('语法学习统计')),
+    body: FutureBuilder<GrammarStats>(
+      future: GrammarStats.load(),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) { return const Center(child: Text('读取统计失败')); }
+        if (!snapshot.hasData) { return const Center(child: CircularProgressIndicator()); }
+        final stats = snapshot.data!;
+        return ListView(padding: const EdgeInsets.all(16), children: [
+          ListTile(title: const Text('累计答题'), trailing: Text('${stats.total}')),
+          ListTile(title: const Text('正确次数'), trailing: Text('${stats.correct}')),
+          ListTile(title: const Text('错误次数'), trailing: Text('${stats.total - stats.correct}')),
+          ListTile(title: const Text('正确率'), trailing: Text('${stats.accuracy}%')),
+          LinearProgressIndicator(value: stats.accuracy / 100),
+          if (stats.total == 0) const ListTile(title: Text('完成语法练习后显示统计')),
         ]);
       },
     ),
