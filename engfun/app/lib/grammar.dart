@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class GrammarLesson {
   const GrammarLesson({required this.title, required this.translation, required this.level, required this.summary, required this.examples});
@@ -31,7 +32,7 @@ class _GrammarPageState extends State<GrammarPage> {
   @override
   Widget build(BuildContext context) {
     final lessons = filterGrammarLessons(level: level, query: query);
-    return Scaffold(appBar: AppBar(title: const Text('语法课堂')), body: ListView(padding: const EdgeInsets.all(16), children: [
+    return Scaffold(appBar: AppBar(title: const Text('语法课堂'), actions: [IconButton(tooltip: '错题及收藏', icon: const Icon(Icons.bookmarks_outlined), onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const GrammarSavedPage())))]), body: ListView(padding: const EdgeInsets.all(16), children: [
       Text('英语语法课程', style: Theme.of(context).textTheme.headlineSmall),
       const Text('按难度循序学习 · 示例课程'),
       const SizedBox(height: 12),
@@ -55,6 +56,7 @@ class GrammarDetailPage extends StatelessWidget {
     const Divider(),
     Text('用法说明', style: Theme.of(context).textTheme.titleMedium),
     Text(lesson.summary),
+    FilledButton(onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => GrammarPracticePage(lesson: lesson))), child: const Text('开始语法练习')),
     const SizedBox(height: 16),
     Text('例句', style: Theme.of(context).textTheme.titleMedium),
     for (final example in lesson.examples) ListTile(leading: const Icon(Icons.check_circle_outline), title: Text(example)),
@@ -102,6 +104,7 @@ class GrammarPracticePage extends StatefulWidget {
 class _GrammarPracticePageState extends State<GrammarPracticePage> {
   int index = 0, selected = -1, score = 0;
   bool submitted = false;
+  bool favorite = false;
   late final questions = grammarQuestionBank[widget.lesson.title] ?? const <GrammarQuestion>[];
 
   @override
@@ -122,12 +125,65 @@ class _GrammarPracticePageState extends State<GrammarPracticePage> {
       const SizedBox(height: 16),
       for (var i = 0; i < question.options.length; i++)
         Card(color: submitted && i == question.answerIndex ? Theme.of(context).colorScheme.primaryContainer : null, child: ListTile(title: Text(question.options[i]), leading: Icon(selected == i ? Icons.radio_button_checked : Icons.radio_button_unchecked), onTap: submitted ? null : () => setState(() => selected = i))),
+      TextButton.icon(onPressed: () async {
+        final saved = await GrammarSavedStore.toggleFavorite(question.prompt);
+        if (mounted) setState(() => favorite = saved);
+      }, icon: Icon(favorite ? Icons.star : Icons.star_border), label: const Text('收藏或取消收藏')),
       if (submitted) Text('${selected == question.answerIndex ? '回答正确' : '回答错误'} · ${question.explanation}'),
       const Spacer(),
       FilledButton(onPressed: selected < 0 ? null : () => setState(() {
-        if (!submitted) { submitted = true; if (selected == question.answerIndex) { score++; } }
-        else { index++; selected = -1; submitted = false; }
+        if (!submitted) { submitted = true; if (selected == question.answerIndex) { score++; } else { GrammarSavedStore.recordWrong(question.prompt); } }
+        else { index++; selected = -1; submitted = false; favorite = false; }
       }), child: Text(submitted ? (index + 1 == questions.length ? '查看结果' : '下一题') : '提交答案')),
     ])));
   }
+}
+
+class GrammarSavedStore {
+  static const favoritesKey = 'grammar_favorites_v1';
+  static const wrongKey = 'grammar_wrong_v1';
+
+  static Future<List<String>> read(String key) async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getStringList(key) ?? [];
+  }
+
+  static Future<bool> toggleFavorite(String prompt) async {
+    final prefs = await SharedPreferences.getInstance();
+    final items = (prefs.getStringList(favoritesKey) ?? []).toSet();
+    final added = items.add(prompt);
+    if (!added) { items.remove(prompt); }
+    await prefs.setStringList(favoritesKey, items.toList());
+    return added;
+  }
+
+  static Future<void> recordWrong(String prompt) async {
+    final prefs = await SharedPreferences.getInstance();
+    final items = (prefs.getStringList(wrongKey) ?? []).toSet()..add(prompt);
+    await prefs.setStringList(wrongKey, items.toList());
+  }
+}
+
+class GrammarSavedPage extends StatelessWidget {
+  const GrammarSavedPage({super.key});
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('错题及收藏')),
+    body: FutureBuilder<List<List<String>>>(
+      future: Future.wait([GrammarSavedStore.read(GrammarSavedStore.wrongKey), GrammarSavedStore.read(GrammarSavedStore.favoritesKey)]),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) { return const Center(child: Text('读取失败')); }
+        if (!snapshot.hasData) { return const Center(child: CircularProgressIndicator()); }
+        final groups = snapshot.data!;
+        return ListView(padding: const EdgeInsets.all(16), children: [
+          for (var i = 0; i < groups.length; i++) ...[
+            Text(i == 0 ? '错题' : '收藏', style: Theme.of(context).textTheme.titleLarge),
+            if (groups[i].isEmpty) const ListTile(title: Text('暂无记录')),
+            for (final q in grammarQuestionBank.values.expand((items) => items).where((q) => groups[i].contains(q.prompt)))
+              ListTile(title: Text(q.prompt), subtitle: Text('${q.options[q.answerIndex]} · ${q.explanation}')),
+          ],
+        ]);
+      },
+    ),
+  );
 }
