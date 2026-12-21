@@ -58,3 +58,5 @@ Next: F02 home UI.
 2026-12-21: F08.4 CI 50750065046 passed at f2fbc904ea54a197b67559e908ecebb7d27163ca. Analyze clean, 32 tests plus 1 screenshot test passed, Gradle 63.8s, APK built. Local grammar statistics accepted at CI level. F08 basic CI complete; sample content and local-only storage remain. Next F09.1 profile. No artifacts.
 
 2026-12-21: F09.1 CI 50754322303 passed at 2aada44d27007cbeab7fde81cad724c0e8b7eaed. Analyze clean, 33 tests plus 1 screenshot test passed, Gradle 52.6s, APK built. Local profile and five-tab navigation accepted. No account backend. Next F09.2 learning history.
+
+2026-12-21: F09.2 CI 50756508091 passed at f7a51054149dcbd531959901cfa6b5b2b460d640. Analyze clean, 34 tests plus 1 screenshot test passed, Gradle 52.2s, APK built. Unified local history displays existing video, vocabulary, listening and grammar records; reading and speaking duration not tracked. Next F09.3 study plan.
