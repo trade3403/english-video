@@ -127,6 +127,18 @@ jobs:
           test -s build/app/outputs/flutter-apk/app-debug.apk
           sha256sum build/app/outputs/flutter-apk/app-debug.apk
           du -h build/app/outputs/flutter-apk/app-debug.apk
+      - name: Validate device smoke script and stage APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash -n engfun/app/tools/device-smoke.sh
+          mkdir -p "$RUNNER_TEMP/engfun-device-apk"
+          cp "$RUNNER_TEMP/app/build/app/outputs/flutter-apk/app-debug.apk" "$RUNNER_TEMP/engfun-device-apk/"
+          (cd "$RUNNER_TEMP/engfun-device-apk" && sha256sum app-debug.apk > SHA256SUMS)
+      - uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/engfun-device-apk
+          key: engfun-device-apk-${{ github.sha }}
       - name: Commit rendered screenshots
         if: success()
         shell: bash
