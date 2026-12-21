@@ -9,10 +9,12 @@ import 'speaking.dart';
 import 'grammar.dart';
 import 'profile.dart';
 import 'study_plan.dart';
+import 'settings.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await videoStudy.restore();
+  await appSettings.restore();
   runApp(EngfunApp(repository: MockLearningRepository()));
 }
 
@@ -20,13 +22,14 @@ class EngfunApp extends StatelessWidget {
   const EngfunApp({super.key, required this.repository});
   final LearningRepository repository;
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context) => ValueListenableBuilder<ThemeMode>(valueListenable: appSettings.theme, builder: (context, mode, child) => MaterialApp(
     title: 'Engfun',
     debugShowCheckedModeBanner: false,
     theme: ThemeData(colorSchemeSeed: const Color(0xff2563c9), useMaterial3: true),
     darkTheme: ThemeData(colorSchemeSeed: const Color(0xff2563c9), brightness: Brightness.dark, useMaterial3: true),
+    themeMode: mode,
     home: Shell(repository: repository),
-  );
+  ));
 }
 
 class Shell extends StatefulWidget {
