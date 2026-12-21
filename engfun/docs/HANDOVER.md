@@ -61,3 +61,5 @@ F03 accepted (50595285117); mock bilingual reading, translation toggle and vocab
 2026-12-21: F09.2 CI 50756508091 passed at f7a51054149dcbd531959901cfa6b5b2b460d640. Analyze clean, 34 tests plus 1 screenshot test passed, Gradle 52.2s, APK built. Unified local history displays existing video, vocabulary, listening and grammar records; reading and speaking duration not tracked. Next F09.3 study plan.
 
 2026-12-21: F09.3 CI 50758839189 passed at fd298b840b3837e2fff77f2dd1998cbe5c759d41. Analyze clean, 35 tests plus 1 screenshot test passed, Gradle 62.7s, APK built. Daily goals and manual checklist persistence accepted. Actual learning duration not tracked. Next F09.4 settings.
+
+2026-12-21: F09.4 CI 50761399954 passed at 9901ff28be765dc8b9ade4b9796c4814a76497f1. Analyze clean, 36 tests plus 1 screenshot test passed, Gradle 47.3s, APK built. Theme preferences and about page accepted. F09 basic CI complete. Next F10.1 responsive UI and accessibility. Account sync and other preferences remain pending.
