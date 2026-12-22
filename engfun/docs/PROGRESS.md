@@ -122,3 +122,5 @@ Next: F02 home UI.
 2026-12-23: S05.2 favorites accepted at CI level, source 52112efd162522cf7b1adbdd14b4916553225938, server CI 51187829472 (#17), job 158098870698. Nineteen Go tests passed including TestFavorites: transactional favorite/card creation, repeat save preserving version, per-user isolation and idempotent removal with card cascade. MySQL and Docker ok/ready passed. Next S05.3 due review queue, then scheduling and submission. No production deployment.
 
 2026-12-23: S05.3 due review queue accepted at CI level, source 7dc4226d25c00d6138d970e2f614723733df9440, server CI 51193099334 (#18), job 158116936920. Twenty Go tests passed including TestDueReviews: stable due-time/word-ID pagination, future-card filtering and user isolation. MySQL and Docker ok/ready passed. Next S05.4 scheduling algorithm, then S05.5 transactional submission/history.
+
+2026-12-23: S05.4 accepted, source 2f195c4b043d69a76ca2d07cdcac575e76cd4ce8, CI 51198283203 (#19), job 158134560612. 21 top-level Go tests passed including nine scheduling subtests; MySQL and Docker ok/ready passed. Bounded four-grade heuristic, not FSRS. Next S05.5 transactional review submission/history.
