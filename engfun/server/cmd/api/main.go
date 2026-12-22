@@ -88,6 +88,8 @@ func main() {
 	mux.HandleFunc("GET /api/v1/listening/{id}", listening(db, secret))
 	mux.HandleFunc("GET /api/v1/grammar/{id}", grammar(db, secret))
 	mux.HandleFunc("GET /api/v1/home", homeSummary(db, secret))
+	mux.HandleFunc("GET /api/v1/words", dictionary(db, secret))
+	mux.HandleFunc("GET /api/v1/words/{id}", dictionary(db, secret))
 	srv := &http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second}
 	go func() {
 		<-ctx.Done()
