@@ -98,8 +98,11 @@ func login(db *sql.DB, secret []byte) http.HandlerFunc {
 			status(w, 500, "internal_error")
 			return
 		}
-		w.Header().Set("Content-Type", "application/json")
-		w.Header().Set("Cache-Control", "no-store")
-		_ = json.NewEncoder(w).Encode(map[string]any{"access_token": token, "token_type": "Bearer", "expires_in": 900})
+		refreshToken, err := newSession(r.Context(), db, user.ID)
+		if err != nil {
+			status(w, 503, "unavailable")
+			return
+		}
+		writeTokens(w, token, refreshToken)
 	}
 }
