@@ -211,7 +211,7 @@ class _ShellState extends State<Shell> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: index == 2 || index == 3 ? null : AppBar(title: index == 0 ? const Row(children: [Icon(Icons.language, color: Color(0xff2563c9)), SizedBox(width: 8), Text('Engfun', style: TextStyle(fontWeight: FontWeight.bold))]) : Text(labels[index]), actions: index == 0 ? [IconButton(tooltip: '搜索', onPressed: () => openFeature('搜索'), icon: const Icon(Icons.search)), IconButton(tooltip: '消息', onPressed: () => openFeature('消息'), icon: const Icon(Icons.notifications_none))] : null),
+    appBar: index == 2 || index == 3 ? null : AppBar(title: index == 0 ? const Row(children: [Icon(Icons.language, color: Color(0xff2563c9)), SizedBox(width: 8), Flexible(child: Text('Engfun', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.bold)))]) : Text(labels[index]), actions: index == 0 ? [IconButton(tooltip: '搜索', onPressed: () => openFeature('搜索'), icon: const Icon(Icons.search)), IconButton(tooltip: '消息', onPressed: () => openFeature('消息'), icon: const Icon(Icons.notifications_none))] : null),
     body: index == 0 ? home() : index == 1 ? learningHub() : index == 2 ? const SpeakingPage() : index == 3 ? const SafeArea(child: VocabularyPage()) : const ProfilePage(),
     bottomNavigationBar: NavigationBar(selectedIndex: index, onDestinationSelected: (i) => setState(() => index = i), destinations: const [
       NavigationDestination(icon: Icon(Icons.home_outlined), label: '首页'),

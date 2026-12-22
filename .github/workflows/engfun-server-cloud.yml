@@ -1,0 +1,56 @@
+name: Engfun server cloud CI
+on:
+  push:
+    branches: [engfun-sdk]
+    paths: ['engfun/server/**', '.github/workflows/engfun-server-cloud.yml']
+permissions:
+  contents: read
+concurrency:
+  group: engfun-server-cloud
+  cancel-in-progress: false
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root-only
+          MYSQL_DATABASE: engfun
+          MYSQL_USER: engfun
+          MYSQL_PASSWORD: ci-test-only
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+    env:
+      MYSQL_DSN: engfun:ci-test-only@tcp(127.0.0.1:3306)/engfun?parseTime=true
+    defaults:
+      run:
+        working-directory: engfun/server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.x'
+          cache: false
+      - name: Resolve dependencies and verify
+        run: |
+          go mod tidy
+          go mod verify
+          test -z "$(gofmt -l .)"
+          go vet ./...
+          go test -race -v ./...
+          go build ./cmd/api
+      - name: Docker build and HTTP smoke
+        run: |
+          set -euo pipefail
+          docker build -t engfun-api:ci .
+          docker run -d --name engfun-api --network host -e MYSQL_DSN engfun-api:ci
+          trap 'docker logs engfun-api; docker rm -f engfun-api' EXIT
+          curl --retry 15 --retry-connrefused --retry-delay 1 --fail http://127.0.0.1:8080/healthz
+          curl --fail http://127.0.0.1:8080/readyz
