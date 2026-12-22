@@ -70,6 +70,11 @@ func main() {
 	mux := http.NewServeMux()
 	mux.Handle("/", handler(db))
 	mux.HandleFunc("POST /api/v1/auth/register", register(db))
+	secret := []byte(os.Getenv("JWT_SECRET"))
+	if len(secret) < 32 {
+		log.Fatal("JWT_SECRET must contain at least 32 bytes")
+	}
+	mux.HandleFunc("POST /api/v1/auth/login", login(db, secret))
 	srv := &http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second}
 	go func() {
 		<-ctx.Done()

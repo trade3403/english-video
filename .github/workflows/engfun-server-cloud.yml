@@ -28,6 +28,7 @@ jobs:
           --health-timeout=5s
           --health-retries=30
     env:
+      JWT_SECRET: ci-only-not-production-0123456789abcdef
       MYSQL_DSN: engfun:ci-test-only@tcp(127.0.0.1:3306)/engfun?parseTime=true
     defaults:
       run:
@@ -65,7 +66,7 @@ jobs:
         run: |
           set -euo pipefail
           docker build -t engfun-api:ci .
-          docker run -d --name engfun-api --network host -e MYSQL_DSN engfun-api:ci
+          docker run -d --name engfun-api --network host -e MYSQL_DSN -e JWT_SECRET engfun-api:ci
           trap 'docker logs engfun-api; docker rm -f engfun-api' EXIT
           curl --retry 15 --retry-connrefused --retry-delay 1 --fail http://127.0.0.1:8080/healthz
           curl --fail http://127.0.0.1:8080/readyz

@@ -16,6 +16,7 @@ services:
   api:
     build: .
     environment:
+      JWT_SECRET: ${JWT_SECRET:?required}
       MYSQL_DSN: ${MYSQL_DSN:?required}
     depends_on:
       mysql:
