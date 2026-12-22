@@ -1,0 +1,11 @@
+DROP TABLE grammar_rules;
+DROP TABLE grammar_lessons;
+DROP TABLE listening_lessons;
+DROP TABLE subtitle_cues;
+DROP TABLE videos;
+DROP TABLE media_assets;
+DROP TABLE article_paragraphs;
+DROP TABLE articles;
+DROP TABLE lessons;
+DROP TABLE courses;
+DROP TABLE categories;

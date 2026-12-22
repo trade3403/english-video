@@ -1,0 +1,85 @@
+CREATE TABLE categories (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ slug VARCHAR(80) NOT NULL UNIQUE,
+ name VARCHAR(100) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE courses (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ category_id BIGINT UNSIGNED NOT NULL,
+ title VARCHAR(255) NOT NULL,
+ level VARCHAR(8) NOT NULL,
+ status ENUM('draft','published','archived') NOT NULL DEFAULT 'draft',
+ version INT UNSIGNED NOT NULL DEFAULT 1,
+ INDEX (status,category_id,level,id),
+ FOREIGN KEY (category_id) REFERENCES categories(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE lessons (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ course_id BIGINT UNSIGNED NOT NULL,
+ kind ENUM('reading','video','listening','grammar') NOT NULL,
+ position INT UNSIGNED NOT NULL,
+ title VARCHAR(255) NOT NULL,
+ UNIQUE (course_id,position),
+ FOREIGN KEY (course_id) REFERENCES courses(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE articles (
+ lesson_id BIGINT UNSIGNED PRIMARY KEY,
+ title VARCHAR(255) NOT NULL,
+ source_url VARCHAR(2048) NOT NULL,
+ license VARCHAR(255) NOT NULL,
+ FOREIGN KEY (lesson_id) REFERENCES lessons(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE article_paragraphs (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ lesson_id BIGINT UNSIGNED NOT NULL,
+ position INT UNSIGNED NOT NULL,
+ en_text TEXT NOT NULL,
+ zh_text TEXT NOT NULL,
+ UNIQUE (lesson_id,position),
+ FOREIGN KEY (lesson_id) REFERENCES articles(lesson_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE media_assets (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ storage_key VARCHAR(512) COLLATE utf8mb4_bin NOT NULL UNIQUE,
+ mime VARCHAR(100) NOT NULL,
+ duration_ms BIGINT UNSIGNED NOT NULL,
+ license VARCHAR(255) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE videos (
+ lesson_id BIGINT UNSIGNED PRIMARY KEY,
+ asset_id BIGINT UNSIGNED NOT NULL,
+ FOREIGN KEY (lesson_id) REFERENCES lessons(id),
+ FOREIGN KEY (asset_id) REFERENCES media_assets(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE subtitle_cues (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ lesson_id BIGINT UNSIGNED NOT NULL,
+ position INT UNSIGNED NOT NULL,
+ start_ms BIGINT UNSIGNED NOT NULL,
+ end_ms BIGINT UNSIGNED NOT NULL,
+ en_text TEXT NOT NULL,
+ zh_text TEXT NOT NULL,
+ UNIQUE (lesson_id,position),
+ CHECK (end_ms > start_ms),
+ FOREIGN KEY (lesson_id) REFERENCES lessons(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE listening_lessons (
+ lesson_id BIGINT UNSIGNED PRIMARY KEY,
+ asset_id BIGINT UNSIGNED NOT NULL,
+ FOREIGN KEY (lesson_id) REFERENCES lessons(id),
+ FOREIGN KEY (asset_id) REFERENCES media_assets(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE grammar_lessons (
+ lesson_id BIGINT UNSIGNED PRIMARY KEY,
+ explanation TEXT NOT NULL,
+ FOREIGN KEY (lesson_id) REFERENCES lessons(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE grammar_rules (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ lesson_id BIGINT UNSIGNED NOT NULL,
+ position INT UNSIGNED NOT NULL,
+ rule_text TEXT NOT NULL,
+ example TEXT NOT NULL,
+ UNIQUE (lesson_id,position),
+ FOREIGN KEY (lesson_id) REFERENCES grammar_lessons(lesson_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
