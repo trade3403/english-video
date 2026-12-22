@@ -12,8 +12,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
-	"unicode/utf8"
 	_ "time/tzdata"
+	"unicode/utf8"
 
 	"github.com/golang-jwt/jwt/v5"
 )
