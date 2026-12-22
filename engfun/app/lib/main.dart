@@ -138,44 +138,76 @@ class _ShellState extends State<Shell> {
     ],
   )));
 
-  Widget learningHub() => ListView(
-    padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
-    children: [
-      Container(
-        padding: const EdgeInsets.all(22),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(24), gradient: const LinearGradient(colors: [Color(0xff183f80), Color(0xff477bb5)])),
-        child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('YOUR LEARNING SPACE', style: TextStyle(color: Colors.white70, letterSpacing: 1.2, fontSize: 12)),
-          SizedBox(height: 10),
-          Text('每天进步一点点', style: TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.bold)),
-          SizedBox(height: 8),
-          Text('选择适合你的英语学习方式', style: TextStyle(color: Colors.white)),
+  Widget learningHub() => Center(child: ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 760),
+    child: ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 24), children: [
+      Text('每天进步一点点', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+      const SizedBox(height: 4),
+      Text('选择适合你的英语学习方式', style: Theme.of(context).textTheme.bodyMedium),
+      const SizedBox(height: 18),
+      Material(color: const Color(0xff163e70), borderRadius: BorderRadius.circular(24), clipBehavior: Clip.antiAlias, child: InkWell(
+        onTap: () => openFeature('学习计划'),
+        child: Stack(children: [
+          const Positioned.fill(child: CustomPaint(painter: _MountainPainter())),
+          Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('YOUR DAILY ROUTINE', style: TextStyle(color: Color(0xffc5d9ef), letterSpacing: 1.3, fontSize: 11)),
+            const SizedBox(height: 12),
+            const Text('今日学习计划', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 6),
+            const Text('设定目标，按自己的节奏学习', style: TextStyle(color: Colors.white)),
+            const SizedBox(height: 16),
+            FilledButton.icon(onPressed: () => openFeature('学习计划'), style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xff163e70)), icon: const Icon(Icons.arrow_forward_rounded), label: const Text('学习计划')),
+          ])),
         ]),
-      ),
+      )),
       const SizedBox(height: 24),
-      Text('探索课程', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+      Text('探索课程', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+      const SizedBox(height: 4),
+      const Text('六种学习方式，全面提升英语能力'),
+      const SizedBox(height: 14),
+      LayoutBuilder(builder: (context, constraints) {
+        final single = constraints.maxWidth < 300 || MediaQuery.textScalerOf(context).scale(14) > 19;
+        final width = single ? constraints.maxWidth : (constraints.maxWidth - 12) / 2;
+        return Wrap(spacing: 12, runSpacing: 12, children: [
+          for (var i = 0; i < 6; i++) SizedBox(width: width, child: learningTile(i)),
+        ]);
+      }),
       const SizedBox(height: 12),
-      for (var i = 0; i < 7; i++)
-        Padding(padding: const EdgeInsets.only(bottom: 12), child: Material(
-          color: Theme.of(context).colorScheme.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(20),
-          child: InkWell(borderRadius: BorderRadius.circular(20), onTap: () => openFeature(features[i]), child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(children: [
-              Container(width: 54, height: 54, decoration: BoxDecoration(color: featureColors[i].withValues(alpha: .14), borderRadius: BorderRadius.circular(16)), child: Icon(icons[i], color: featureColors[i], size: 28)),
-              const SizedBox(width: 14),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(features[i], style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-                const SizedBox(height: 4),
-                Text(const ['跟随视频练习真实语境', '阅读双语文章，积累表达', '练习日常英语对话', '查词、测试与间隔复习', '理解规则并巩固知识', '训练听辨与理解能力', '安排每日学习任务'][i], style: Theme.of(context).textTheme.bodySmall),
-              ])),
-              const Icon(Icons.chevron_right),
-            ]),
-          )),
-        )),
       TextButton(onPressed: () => openFeature('更多'), child: const Text('更多')),
-    ],
-  );
+    ]),
+  ));
+
+  Widget learningTile(int i) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final accent = featureColors[i];
+    final ink = dark ? Theme.of(context).colorScheme.onSurface : const Color(0xff172b43);
+    const english = ['WATCH', 'READ', 'SPEAK', 'WORDS', 'GRAMMAR', 'LISTEN'];
+    const descriptions = ['跟随视频练习真实语境', '阅读双语文章，积累表达', '练习日常英语对话', '查词、测试与间隔复习', '理解规则并巩固知识', '训练听辨与理解能力'];
+    return Material(
+      color: Color.alphaBlend(accent.withValues(alpha: dark ? .15 : .09), Theme.of(context).colorScheme.surface),
+      borderRadius: BorderRadius.circular(22),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(onTap: () => openFeature(features[i]), child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Expanded(child: Text(english[i], style: TextStyle(color: ink, fontSize: 10, letterSpacing: 1.1, fontWeight: FontWeight.w700))),
+            Icon(Icons.arrow_outward_rounded, color: ink, size: 16),
+          ]),
+          const SizedBox(height: 12),
+          Center(child: SizedBox(height: 64, width: 90, child: Stack(alignment: Alignment.center, children: [
+            Positioned(right: 4, top: 2, child: Container(width: 48, height: 48, decoration: BoxDecoration(shape: BoxShape.circle, color: accent.withValues(alpha: .16)))),
+            Positioned(left: 8, bottom: 3, child: Container(width: 44, height: 44, decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: accent.withValues(alpha: .23)))),
+            Icon(icons[i], size: 44, color: accent),
+          ]))),
+          const SizedBox(height: 12),
+          Text(features[i], style: Theme.of(context).textTheme.titleMedium?.copyWith(color: ink, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 5),
+          Text(descriptions[i], style: Theme.of(context).textTheme.bodySmall?.copyWith(color: ink)),
+        ]),
+      )),
+    );
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
