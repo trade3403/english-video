@@ -86,6 +86,7 @@ func main() {
 	mux.HandleFunc("GET /api/v1/videos/{id}", video(db, secret, false))
 	mux.HandleFunc("GET /api/v1/videos/{id}/subtitles", video(db, secret, true))
 	mux.HandleFunc("GET /api/v1/listening/{id}", listening(db, secret))
+	mux.HandleFunc("GET /api/v1/grammar/{id}", grammar(db, secret))
 	srv := &http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second}
 	go func() {
 		<-ctx.Done()
