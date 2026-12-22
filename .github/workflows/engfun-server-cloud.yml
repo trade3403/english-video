@@ -49,6 +49,10 @@ jobs:
           migrate -path db/migrations -database "$db" version
           migrate -path db/migrations -database "$db" down 1
           migrate -path db/migrations -database "$db" up
+      - name: Generate typed SQL access layer
+        run: |
+          go install github.com/sqlc-dev/sqlc/cmd/sqlc@v1.29.0
+          "$(go env GOPATH)/bin/sqlc" generate
       - name: Resolve dependencies and verify
         run: |
           go mod tidy
