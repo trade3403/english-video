@@ -79,6 +79,9 @@ func main() {
 	mux.HandleFunc("POST /api/v1/auth/logout", logout(db))
 	mux.HandleFunc("GET /api/v1/users/me", protectedProfile(db, secret))
 	mux.HandleFunc("PATCH /api/v1/users/me", protectedProfile(db, secret))
+	mux.HandleFunc("GET /api/v1/categories", catalog(db, secret))
+	mux.HandleFunc("GET /api/v1/courses", catalog(db, secret))
+	mux.HandleFunc("GET /api/v1/courses/{id}", catalog(db, secret))
 	srv := &http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second}
 	go func() {
 		<-ctx.Done()
