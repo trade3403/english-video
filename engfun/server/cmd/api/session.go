@@ -98,7 +98,7 @@ func refresh(db *sql.DB, secret []byte) http.HandlerFunc {
 			status(w, 500, "internal_error")
 			return
 		}
-		access, err := accessToken(secret, user, now)
+		access, err := familyAccess(secret, user, family, now)
 		if err != nil {
 			status(w, 500, "internal_error")
 			return

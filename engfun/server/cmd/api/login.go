@@ -103,6 +103,11 @@ func login(db *sql.DB, secret []byte) http.HandlerFunc {
 			status(w, 503, "unavailable")
 			return
 		}
+		token, err = sessionAccess(r.Context(), db, secret, user.ID, refreshToken)
+		if err != nil {
+			status(w, 503, "unavailable")
+			return
+		}
 		writeTokens(w, token, refreshToken)
 	}
 }
