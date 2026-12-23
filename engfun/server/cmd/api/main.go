@@ -112,6 +112,11 @@ func main() {
 		log.Fatal("invalid tutor configuration")
 	}
 	mux.HandleFunc("POST /api/v1/speaking/sessions/{id}/messages", speakingMessage(db, secret, provider))
+	stt, err := newSTT(os.Getenv("STT_BASE_URL"), os.Getenv("STT_MODEL"), os.Getenv("STT_API_KEY"))
+	if err != nil {
+		log.Fatal("invalid STT configuration")
+	}
+	mux.HandleFunc("POST /api/v1/speaking/transcriptions", transcribeAudio(db, secret, stt))
 	srv := &http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second}
 	go func() {
 		<-ctx.Done()
