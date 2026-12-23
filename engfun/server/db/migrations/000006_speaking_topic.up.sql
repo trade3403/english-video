@@ -1,0 +1,1 @@
+ALTER TABLE speaking_sessions ADD COLUMN topic VARCHAR(255) NOT NULL DEFAULT '';
