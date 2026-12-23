@@ -16,8 +16,8 @@ func TestLearningSchema(t *testing.T) {
 	}
 	defer db.Close()
 	var count int
-	if err := db.QueryRow("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name NOT IN ('schema_migrations')").Scan(&count); err != nil || count != 33 {
-		t.Fatalf("expected 33 business tables, got %d: %v", count, err)
+	if err := db.QueryRow("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name NOT IN ('schema_migrations')").Scan(&count); err != nil || count != 34 {
+		t.Fatalf("expected 34 business tables, got %d: %v", count, err)
 	}
 	tx, err := db.Begin()
 	if err != nil {
@@ -46,6 +46,14 @@ func TestLearningSchema(t *testing.T) {
 	}
 	u := exec("INSERT INTO users(email_normalized,password_hash) VALUES (?,?)", "learning@example.invalid", "fixture")
 	v := exec("INSERT INTO users(email_normalized,password_hash) VALUES (?,?)", "other@example.invalid", "fixture")
+	session := exec("INSERT INTO speaking_sessions(user_id,topic) VALUES (?,?)", u, "Travel")
+	exec("INSERT INTO speaking_receipts(session_id,request_id,input_text,reply_text) VALUES (?,?,?,?)", session, "turn", "Hello", "Welcome")
+	reject(1062, "INSERT INTO speaking_receipts(session_id,request_id,input_text,reply_text) VALUES (?,?,?,?)", session, "turn", "Hello", "Welcome")
+	reject(1452, "INSERT INTO speaking_receipts(session_id,request_id,input_text,reply_text) VALUES (?,?,?,?)", 0, "turn", "Hello", "Welcome")
+	exec("DELETE FROM speaking_sessions WHERE id=?", session)
+	if err := tx.QueryRow("SELECT COUNT(*) FROM speaking_receipts WHERE session_id=?", session).Scan(&count); err != nil || count != 0 {
+		t.Fatalf("speaking receipt cascade: %d %v", count, err)
+	}
 	w := exec("INSERT INTO words(lemma,normalized_lemma,ipa,part_of_speech,meaning) VALUES (?,?,?,?,?)", "learn", "learn", "", "verb", "学习")
 	exec("INSERT INTO user_words(user_id,word_id) VALUES (?,?)", u, w)
 	reject(1062, "INSERT INTO user_words(user_id,word_id) VALUES (?,?)", u, w)
