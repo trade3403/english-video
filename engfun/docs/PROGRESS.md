@@ -132,3 +132,5 @@ Next: F02 home UI.
 2026-12-23: S06.2 accepted, source e54d226edf59389dc766010fb7f41231bb38c1d6, CI 51213093039 (#22), job 158184367798. 24 top-level tests and nine scheduling subtests passed; migration 000005 and Docker ok/ready passed. Single-choice scoring, invalid option, version conflict and idempotent attempts tested. Next S06.3 per-user attempt history/detail. Multi-select and subjective scoring pending.
 
 2026-12-23: S06.3 accepted, source aeb18c9a89c8e6ac7867f7da28bf62c89b869fd3, CI 51217829236 (#23), job 158200122936. 25 top-level tests and nine scheduling subtests passed; MySQL and Docker ok/ready passed. Private quiz history/detail, pagination, archived quiz history and isolation tested. Historical question snapshots and explanations pending. Next S06.4 daily study plan.
+
+2026-12-23: S06.4 accepted, source b9ce286d12efdf456c1a2df9c5230f91c83c739e, CI 51222329160 (#24), job 158215147849. 26 top-level tests and nine scheduling subtests passed; MySQL and Docker ok/ready passed. Daily goals, four fixed tasks, idempotent completion and user isolation tested. Personalized task generation pending. Next S06.5 learning events and daily aggregation.
