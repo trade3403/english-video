@@ -124,3 +124,5 @@ Next: F02 home UI.
 2026-12-23: S05.3 due review queue accepted at CI level, source 7dc4226d25c00d6138d970e2f614723733df9440, server CI 51193099334 (#18), job 158116936920. Twenty Go tests passed including TestDueReviews: stable due-time/word-ID pagination, future-card filtering and user isolation. MySQL and Docker ok/ready passed. Next S05.4 scheduling algorithm, then S05.5 transactional submission/history.
 
 2026-12-23: S05.4 accepted, source 2f195c4b043d69a76ca2d07cdcac575e76cd4ce8, CI 51198283203 (#19), job 158134560612. 21 top-level Go tests passed including nine scheduling subtests; MySQL and Docker ok/ready passed. Bounded four-grade heuristic, not FSRS. Next S05.5 transactional review submission/history.
+
+2026-12-23: S05.5 accepted, source b5e9823484942cb75d5abc288e366310b5633f6a, CI 51203273330 (#20), job 158151397061. 22 top-level tests and nine scheduling subtests passed; migration 000004 and Docker ok/ready passed. Review submission, version conflict, durable replay receipt and history write tested. S05 basic loop accepted; history read and concurrent load testing pending. Next S06.1 published quiz retrieval without answer keys.
