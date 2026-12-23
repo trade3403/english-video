@@ -144,3 +144,5 @@ Next: F02 home UI.
 2026-12-23: S07.2a accepted, source 433cbd4f2d8c09d90b916d39d5e5d028edea9048, CI 51270378550 (#28), job 158373478974. 32 top-level tests passed, HTTP adapter success/failure tests and Docker ok/ready passed. Local HTTP test server only, no real model inference verified. Next S07.2b message route and persistence.
 
 2026-12-23: S07.2b accepted after schema fix 052b69485e27b890c1b142d4316e0c554549431e, CI 51305912390 (#30), job 158492418938. 33 top-level tests passed, speaking messages and 34-table schema constraints passed, Docker ok/ready passed. Fixture provider only; real inference and concurrency optimization pending. Next S07.3 STT adapter.
+
+2026-12-23: S07.3 adapter accepted, source d29ce59483ceab82d41484863af5a7862dcdc249, CI 51337496572 (#31), job 158600037256. 35 top-level tests passed, STT HTTP adapter and failure tests, Docker ok/ready. WAV header check only; real model and route integration pending. Next S07.4 TTS.
