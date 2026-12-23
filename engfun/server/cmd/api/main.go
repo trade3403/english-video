@@ -102,6 +102,7 @@ func main() {
 	mux.HandleFunc("GET /api/v1/study-plans/today", studyPlan(db, secret))
 	mux.HandleFunc("PUT /api/v1/study-plans/today", studyPlan(db, secret))
 	mux.HandleFunc("PUT /api/v1/study-plans/today/tasks/{id}", studyPlan(db, secret))
+	mux.HandleFunc("POST /api/v1/learning/events", learningEvent(db, secret))
 	srv := &http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second}
 	go func() {
 		<-ctx.Done()
