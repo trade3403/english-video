@@ -96,6 +96,7 @@ func main() {
 	mux.HandleFunc("GET /api/v1/reviews/due", dueReviews(db, secret))
 	mux.HandleFunc("POST /api/v1/reviews/submit", submitReview(db, secret))
 	mux.HandleFunc("GET /api/v1/quizzes/{id}", quizDetail(db, secret))
+	mux.HandleFunc("POST /api/v1/quizzes/{id}/submit", submitQuiz(db, secret))
 	srv := &http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second}
 	go func() {
 		<-ctx.Done()
