@@ -117,6 +117,11 @@ func main() {
 		log.Fatal("invalid STT configuration")
 	}
 	mux.HandleFunc("POST /api/v1/speaking/transcriptions", transcribeAudio(db, secret, stt))
+	tts, err := newTTS(os.Getenv("TTS_BASE_URL"), os.Getenv("TTS_MODEL"), os.Getenv("TTS_API_KEY"))
+	if err != nil {
+		log.Fatal("invalid TTS configuration")
+	}
+	mux.HandleFunc("POST /api/v1/speaking/synthesis", synthesizeSpeech(db, secret, tts))
 	srv := &http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second}
 	go func() {
 		<-ctx.Done()
