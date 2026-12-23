@@ -141,3 +141,5 @@ F03 accepted (50595285117); mock bilingual reading, translation toggle and vocab
 2026-12-23: S07.1 accepted, source 464fbbc7522284774dafbefa822156e76985da06, CI 51252318277 (#27), job 158314408920. 30 top-level tests and nine scheduling subtests passed; migration 000006 and Docker ok/ready passed. Speaking session creation/detail/close and isolation tested; provider unavailable explicitly. Next S07.2 compatible HTTP provider and message persistence; no real model deployed yet.
 
 2026-12-23: S07.2a accepted, source 433cbd4f2d8c09d90b916d39d5e5d028edea9048, CI 51270378550 (#28), job 158373478974. 32 top-level tests passed, HTTP adapter success/failure tests and Docker ok/ready passed. Local HTTP test server only, no real model inference verified. Next S07.2b message route and persistence.
+
+2026-12-23: S07.2b accepted after schema fix 052b69485e27b890c1b142d4316e0c554549431e, CI 51305912390 (#30), job 158492418938. 33 top-level tests passed, speaking messages and 34-table schema constraints passed, Docker ok/ready passed. Fixture provider only; real inference and concurrency optimization pending. Next S07.3 STT adapter.
