@@ -107,6 +107,11 @@ func main() {
 	mux.HandleFunc("POST /api/v1/speaking/sessions", speakingSession(db, secret))
 	mux.HandleFunc("GET /api/v1/speaking/sessions/{id}", speakingSession(db, secret))
 	mux.HandleFunc("PUT /api/v1/speaking/sessions/{id}/close", speakingSession(db, secret))
+	provider, err := newHTTPTutor(os.Getenv("TUTOR_BASE_URL"), os.Getenv("TUTOR_MODEL"), os.Getenv("TUTOR_API_KEY"))
+	if err != nil {
+		log.Fatal("invalid tutor configuration")
+	}
+	mux.HandleFunc("POST /api/v1/speaking/sessions/{id}/messages", speakingMessage(db, secret, provider))
 	srv := &http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second}
 	go func() {
 		<-ctx.Done()

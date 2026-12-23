@@ -1,0 +1,1 @@
+CREATE TABLE speaking_receipts (session_id BIGINT UNSIGNED NOT NULL, request_id VARCHAR(64) NOT NULL, input_text TEXT NOT NULL, reply_text TEXT NOT NULL, PRIMARY KEY(session_id,request_id), FOREIGN KEY(session_id) REFERENCES speaking_sessions(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
