@@ -125,3 +125,5 @@ F03 accepted (50595285117); mock bilingual reading, translation toggle and vocab
 2026-12-23: S05.4 accepted, source 2f195c4b043d69a76ca2d07cdcac575e76cd4ce8, CI 51198283203 (#19), job 158134560612. 21 top-level Go tests passed including nine scheduling subtests; MySQL and Docker ok/ready passed. Bounded four-grade heuristic, not FSRS. Next S05.5 transactional review submission/history.
 
 2026-12-23: S05.5 accepted, source b5e9823484942cb75d5abc288e366310b5633f6a, CI 51203273330 (#20), job 158151397061. 22 top-level tests and nine scheduling subtests passed; migration 000004 and Docker ok/ready passed. Review submission, version conflict, durable replay receipt and history write tested. S05 basic loop accepted; history read and concurrent load testing pending. Next S06.1 published quiz retrieval without answer keys.
+
+2026-12-23: S06.1 accepted, source a8c88824617df53489cd926adcf29b479a803f8e, CI 51208228313 (#21), job 158168035007. 23 top-level tests and nine scheduling subtests passed; MySQL and Docker ok/ready passed. Published quiz retrieval, ordering and answer-key exclusion tested. Next S06.2 transactional scoring and submission.
