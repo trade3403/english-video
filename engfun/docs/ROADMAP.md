@@ -146,3 +146,6 @@ F03 accepted (50595285117). Next F04 video learning. Home screenshot capture pas
 
 
 2026-12-24: S07.4 accepted at CI level, source 6510115c4b3b0d6015cf03f4b692aa9238366dda, CI 51353979735 (#32), job 158656580822. 46 Go PASS records including subtests; TTS adapter/failure and Docker ok/ready verified. Real model inference not verified. User-directed priority change: defer remaining S07 pronunciation, real-time voice and model deployment/training; proceed to S08.1 Flutter networking foundation. S07 is not fully accepted.
+
+
+2026-12-24: S08.1 accepted at CI level, source fa60190a2dddc5e6ae6ae3073583dde51394a0df, Flutter CI 51592105729 (#85), job 159459745239. Analyze clean, seven networking tests passed, APK build passed. Screenshot visual review and device/real server acceptance pending. HTTPS-only configuration, memory-only tokens, no UI changes. Next S08.2 auth/profile service and UI integration.
