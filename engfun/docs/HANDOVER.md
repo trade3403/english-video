@@ -145,3 +145,6 @@ F03 accepted (50595285117); mock bilingual reading, translation toggle and vocab
 2026-12-23: S07.2b accepted after schema fix 052b69485e27b890c1b142d4316e0c554549431e, CI 51305912390 (#30), job 158492418938. 33 top-level tests passed, speaking messages and 34-table schema constraints passed, Docker ok/ready passed. Fixture provider only; real inference and concurrency optimization pending. Next S07.3 STT adapter.
 
 2026-12-23: S07.3 adapter accepted, source d29ce59483ceab82d41484863af5a7862dcdc249, CI 51337496572 (#31), job 158600037256. 35 top-level tests passed, STT HTTP adapter and failure tests, Docker ok/ready. WAV header check only; real model and route integration pending. Next S07.4 TTS.
+
+
+2026-12-24: S07.4 accepted at CI level, source 6510115c4b3b0d6015cf03f4b692aa9238366dda, CI 51353979735 (#32), job 158656580822. 46 Go PASS records including subtests; TTS adapter/failure and Docker ok/ready verified. Real model inference not verified. User-directed priority change: defer remaining S07 pronunciation, real-time voice and model deployment/training; proceed to S08.1 Flutter networking foundation. S07 is not fully accepted.
