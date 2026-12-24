@@ -1,0 +1,101 @@
+import 'api_client.dart';
+
+class UserProfile {
+  const UserProfile(this.id, this.email, this.nickname, this.level, this.timezone);
+  final String id, email, nickname, level, timezone;
+
+  factory UserProfile.fromJson(Object? value) {
+    if (value is! Map<String, dynamic> ||
+        ['id', 'email', 'nickname', 'level', 'timezone']
+            .any((key) => value[key] is! String)) {
+      throw const ApiException('invalid_profile');
+    }
+    return UserProfile(value['id'] as String, value['email'] as String,
+        value['nickname'] as String, value['level'] as String,
+        value['timezone'] as String);
+  }
+}
+
+/// One instance per session. Serializes credential-changing operations.
+class AuthService {
+  AuthService(this.api);
+  final ApiClient api;
+  Future<void> _tail = Future<void>.value();
+  Future<void>? _refreshing;
+
+  Future<T> _serialize<T>(Future<T> Function() action) {
+    final result = _tail.then((_) => action());
+    _tail = result.then<void>((_) {}, onError: (Object _, StackTrace __) {});
+    return result;
+  }
+
+  void _install(Object? value) {
+    if (value is! Map<String, dynamic> ||
+        value['access_token'] is! String ||
+        value['refresh_token'] is! String ||
+        (value['access_token'] as String).isEmpty ||
+        (value['refresh_token'] as String).isEmpty) {
+      throw const ApiException('invalid_tokens');
+    }
+    api.tokens.accessToken = value['access_token'] as String;
+    api.tokens.refreshToken = value['refresh_token'] as String;
+  }
+
+  Future<void> register(String email, String password, String nickname) =>
+      _serialize(() async {
+        await api.request('POST', ['auth', 'register'], authenticated: false,
+            body: {'email': email, 'password': password, 'nickname': nickname});
+      });
+
+  Future<void> login(String email, String password) => _serialize(() async {
+    api.tokens.clear();
+    _install(await api.request('POST', ['auth', 'login'], authenticated: false,
+        body: {'email': email, 'password': password}));
+  });
+
+  Future<void> refresh() {
+    final existing = _refreshing;
+    if (existing != null) return existing;
+    final operation = _serialize(() async {
+      final token = api.tokens.refreshToken;
+      if (token == null || token.isEmpty) {
+        throw const ApiException('authentication_required');
+      }
+      try {
+        _install(await api.request('POST', ['auth', 'refresh'],
+            authenticated: false, body: {'refresh_token': token}));
+      } catch (_) {
+        // Rotation may have succeeded remotely even if the response was lost.
+        // Never retry the old refresh token automatically.
+        api.tokens.clear();
+        rethrow;
+      }
+    });
+    final tracked = operation.whenComplete(() => _refreshing = null);
+    _refreshing = tracked;
+    return tracked;
+  }
+
+  Future<void> logout() => _serialize(() async {
+    final token = api.tokens.refreshToken;
+    try {
+      if (token != null && token.isNotEmpty) {
+        await api.request('POST', ['auth', 'logout'], authenticated: false,
+            body: {'refresh_token': token});
+      }
+    } finally {
+      api.tokens.clear();
+    }
+  });
+
+  Future<UserProfile> profile() async =>
+      UserProfile.fromJson(await api.request('GET', ['users', 'me']));
+
+  Future<UserProfile> updateProfile({
+    required String nickname,
+    required String level,
+    required String timezone,
+  }) async => UserProfile.fromJson(await api.request(
+      'PATCH', ['users', 'me'],
+      body: {'nickname': nickname, 'level': level, 'timezone': timezone}));
+}
