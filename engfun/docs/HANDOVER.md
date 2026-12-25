@@ -151,3 +151,6 @@ F03 accepted (50595285117); mock bilingual reading, translation toggle and vocab
 
 
 2026-12-24: S08.1 accepted at CI level, source fa60190a2dddc5e6ae6ae3073583dde51394a0df, Flutter CI 51592105729 (#85), job 159459745239. Analyze clean, seven networking tests passed, APK build passed. Screenshot visual review and device/real server acceptance pending. HTTPS-only configuration, memory-only tokens, no UI changes. Next S08.2 auth/profile service and UI integration.
+
+
+2026-12-25: S08.2a accepted at CI level, source 38696fb8e0aae847bb5e86865a2508ece3ffde52, Flutter CI 51593963056 (#86), job 159465906083. Analyze clean, six auth tests and APK build passed. Real server/device and screenshot visual acceptance pending. Next S08.2b account UI; secure persistence and automatic refresh remain pending.
