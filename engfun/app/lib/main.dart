@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'data/repository.dart';
+import 'data/api_client.dart';
+import 'data/auth_service.dart';
+import 'account_page.dart';
 import 'reading.dart';
 import 'video.dart';
 import 'vocabulary.dart';
@@ -15,12 +18,15 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await videoStudy.restore();
   await appSettings.restore();
-  runApp(EngfunApp(repository: MockLearningRepository()));
+  const origin = String.fromEnvironment('ENGFUN_API_BASE_URL');
+  final auth = origin.isEmpty ? null : AuthService(ApiClient.configured(tokens: SessionTokens()));
+  runApp(EngfunApp(repository: MockLearningRepository(), auth: auth));
 }
 
 class EngfunApp extends StatelessWidget {
-  const EngfunApp({super.key, required this.repository});
+  const EngfunApp({super.key, required this.repository, this.auth});
   final LearningRepository repository;
+  final AuthService? auth;
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<ThemeMode>(valueListenable: appSettings.theme, builder: (context, mode, child) => MaterialApp(
     title: 'Engfun',
@@ -28,13 +34,14 @@ class EngfunApp extends StatelessWidget {
     theme: ThemeData(colorSchemeSeed: const Color(0xff2563c9), useMaterial3: true),
     darkTheme: ThemeData(colorSchemeSeed: const Color(0xff2563c9), brightness: Brightness.dark, useMaterial3: true),
     themeMode: mode,
-    home: Shell(repository: repository),
+    home: Shell(repository: repository, auth: auth),
   ));
 }
 
 class Shell extends StatefulWidget {
-  const Shell({super.key, required this.repository});
+  const Shell({super.key, required this.repository, this.auth});
   final LearningRepository repository;
+  final AuthService? auth;
   @override
   State<Shell> createState() => _ShellState();
 }
@@ -212,7 +219,7 @@ class _ShellState extends State<Shell> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: index == 2 || index == 3 ? null : AppBar(title: index == 0 ? const Row(children: [Icon(Icons.language, color: Color(0xff2563c9)), SizedBox(width: 8), Flexible(child: Text('Engfun', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.bold)))]) : Text(labels[index]), actions: index == 0 ? [IconButton(tooltip: '搜索', onPressed: () => openFeature('搜索'), icon: const Icon(Icons.search)), IconButton(tooltip: '消息', onPressed: () => openFeature('消息'), icon: const Icon(Icons.notifications_none))] : null),
-    body: index == 0 ? home() : index == 1 ? learningHub() : index == 2 ? const SpeakingPage() : index == 3 ? const SafeArea(child: VocabularyPage()) : const ProfilePage(),
+    body: index == 0 ? home() : index == 1 ? learningHub() : index == 2 ? const SpeakingPage() : index == 3 ? const SafeArea(child: VocabularyPage()) : widget.auth == null ? const ProfilePage() : AccountPage(auth: widget.auth!),
     bottomNavigationBar: NavigationBar(selectedIndex: index, onDestinationSelected: (i) => setState(() => index = i), destinations: const [
       NavigationDestination(icon: Icon(Icons.home_outlined), label: '首页'),
       NavigationDestination(icon: Icon(Icons.auto_stories_outlined), label: '学习'),
