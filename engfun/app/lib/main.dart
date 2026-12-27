@@ -160,11 +160,21 @@ class _ShellState extends State<Shell> {
             }, child: Text(signedOut ? '登录后查看推荐' : '加载失败，重试'));
           }
           if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
-          if (snapshot.data!.isEmpty) return const Text('暂无推荐');
+          final repository = widget.repository;
+          final goal = repository is RemoteLearningRepository ? repository.dailyGoal : null;
           return Column(children: [
+            if (goal != null) Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text('今日学习进度 · ${goal.date}'),
+              Text('已学习 ${goal.studiedSeconds ~/ 60} 分钟 · 完成 ${goal.completedCount} 项'),
+              Text(goal.targetMinutes == null ? '尚未设置每日目标' : '每日目标 ${goal.targetMinutes} 分钟'),
+              if (goal.progress != null) LinearProgressIndicator(value: goal.progress),
+            ]))),
+            if (snapshot.data!.isEmpty) const Text('暂无推荐')
+            else ...[
             if (widget.repository is RemoteLearningRepository)
               ...snapshot.data!.map((c) => ListTile(title: Text(c.title), subtitle: Text('${c.level} · 服务器课程'), onTap: widget.auth == null || c.id == null ? null : () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => RemoteCoursePage(service: CatalogService(widget.auth!.api), id: c.id!)))))
             else section('今日推荐', '视频精听', snapshot.data!.toList()),
+            ],
           ]);
         },
       ),
