@@ -158,3 +158,6 @@ F03 accepted (50595285117). Next F04 video learning. Home screenshot capture pas
 
 
 2026-12-27: S08.2c1 accepted at CI level, source f53e3e32b7f3dbaa9a3713fcb0caff59f2eefda8, CI 52091022928 (#88), job 161069611907. Analyze clean, 89 tests passed, APK built. Profile GET refresh/retry only; secure persistence, real server/device and visual acceptance pending. Next S08.2c2.
+
+
+2026-12-27: S08.2c2 accepted at CI level, source f07ad63f151f5e6ea1c5f46829648c27ddb07997, CI 52107511290 (#89), job 161122622536. Analyze clean, 91 tests passed, APK built. Memory-store tests verify rotation/restore/clear; device secure storage and visual acceptance pending. Next S08.3a remote home recommendations.
