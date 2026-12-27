@@ -172,3 +172,6 @@ F03 accepted (50595285117); mock bilingual reading, translation toggle and vocab
 
 
 2026-12-27: S08.3c accepted at CI level, source 2b407d813e4e9616fdcb62d87a1ce30b8e39fbaf, CI 52121081821 (#92), job 161165869019. Analyze clean, 97 tests passed, APK built. Daily goal parsing/progress tested; real server/device and visual acceptance pending. Next S08.4 vocabulary integration.
+
+
+2026-12-27: S08.4a accepted at CI level, source fe11514c823fc6caf13e61ed41d7f20e87f14ddc, CI 52124505235 (#93), job 161176805726. Analyze clean, 99 tests passed, APK built. Vocabulary service contract tests passed; UI, real server/device and visual acceptance pending. Next S08.4b.
