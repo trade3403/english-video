@@ -155,3 +155,6 @@ Next: F02 home UI.
 
 
 2026-12-25: S08.2a accepted at CI level, source 38696fb8e0aae847bb5e86865a2508ece3ffde52, Flutter CI 51593963056 (#86), job 159465906083. Analyze clean, six auth tests and APK build passed. Real server/device and screenshot visual acceptance pending. Next S08.2b account UI; secure persistence and automatic refresh remain pending.
+
+
+2026-12-27: S08.2b accepted at CI level, source a1c9c4ac97442fc1989d42d3e0a3f3d2d9c5d344, CI 51793361529 (#87), job 160119630097. Analyze clean, 86 tests passed including account login/profile/logout, APK built and release published. Real server/device and visual acceptance pending. Next S08.2c secure token persistence and automatic refresh.
