@@ -116,10 +116,12 @@ class _RemoteWordPageState extends State<RemoteWordPage> {
       final updated = await widget.service.detail(word.id);
       if (mounted) setState(() => detail = Future.value(updated));
     } catch (_) {
-      if (mounted) setState(() {
-        failed = true;
-        detail = widget.service.detail(widget.id);
-      });
+      if (mounted) {
+        setState(() {
+          failed = true;
+          detail = widget.service.detail(widget.id);
+        });
+      }
     } finally {
       if (mounted) setState(() => saving = false);
     }
