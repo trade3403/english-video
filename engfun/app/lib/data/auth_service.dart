@@ -1,4 +1,5 @@
 import 'api_client.dart';
+import 'token_store.dart';
 
 class UserProfile {
   const UserProfile(this.id, this.email, this.nickname, this.level, this.timezone);
@@ -18,7 +19,8 @@ class UserProfile {
 
 /// One instance per session. Serializes credential-changing operations.
 class AuthService {
-  AuthService(this.api);
+  AuthService(this.api, {this.store});
+  final TokenStore? store;
   final ApiClient api;
   Future<void> _tail = Future<void>.value();
   Future<void>? _refreshing;
@@ -29,7 +31,7 @@ class AuthService {
     return result;
   }
 
-  void _install(Object? value) {
+  Future<void> _install(Object? value) async {
     if (value is! Map<String, dynamic> ||
         value['access_token'] is! String ||
         value['refresh_token'] is! String ||
@@ -37,9 +39,27 @@ class AuthService {
         (value['refresh_token'] as String).isEmpty) {
       throw const ApiException('invalid_tokens');
     }
+    await store?.write(value['refresh_token'] as String);
     api.tokens.accessToken = value['access_token'] as String;
     api.tokens.refreshToken = value['refresh_token'] as String;
   }
+
+  Future<void> _clear() async {
+    api.tokens.clear();
+    await store?.clear();
+  }
+
+  Future<void> restore() => _serialize(() async {
+    try {
+      final token = await store?.read();
+      if (token == null || token.isEmpty) return;
+      api.tokens.refreshToken = token;
+      await _rotate();
+    } catch (_) {
+      await _clear();
+      rethrow;
+    }
+  });
 
   Future<void> register(String email, String password, String nickname) =>
       _serialize(() async {
@@ -48,8 +68,8 @@ class AuthService {
       });
 
   Future<void> login(String email, String password) => _serialize(() async {
-    api.tokens.clear();
-    _install(await api.request('POST', ['auth', 'login'], authenticated: false,
+    await _clear();
+    await _install(await api.request('POST', ['auth', 'login'], authenticated: false,
         body: {'email': email, 'password': password}));
   });
 
@@ -68,12 +88,12 @@ class AuthService {
         throw const ApiException('authentication_required');
       }
       try {
-        _install(await api.request('POST', ['auth', 'refresh'],
+        await _install(await api.request('POST', ['auth', 'refresh'],
             authenticated: false, body: {'refresh_token': token}));
       } catch (_) {
         // Rotation may have succeeded remotely even if the response was lost.
         // Never retry the old refresh token automatically.
-        api.tokens.clear();
+        await _clear();
         rethrow;
       }
   }
@@ -86,7 +106,7 @@ class AuthService {
             body: {'refresh_token': token});
       }
     } finally {
-      api.tokens.clear();
+      await _clear();
     }
   });
 

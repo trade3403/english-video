@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'data/repository.dart';
 import 'data/api_client.dart';
 import 'data/auth_service.dart';
+import 'data/token_store.dart';
 import 'account_page.dart';
 import 'reading.dart';
 import 'video.dart';
@@ -19,7 +20,16 @@ Future<void> main() async {
   await videoStudy.restore();
   await appSettings.restore();
   const origin = String.fromEnvironment('ENGFUN_API_BASE_URL');
-  final auth = origin.isEmpty ? null : AuthService(ApiClient.configured(tokens: SessionTokens()));
+  final api = origin.isEmpty ? null : ApiClient.configured(tokens: SessionTokens());
+  final auth = api == null ? null : AuthService(api, store: SecureTokenStore(api.base));
+  if (auth != null) {
+    try {
+      await auth.restore();
+    } catch (_) {
+      // Fail closed: the account page requires a new login.
+      auth.api.tokens.clear();
+    }
+  }
   runApp(EngfunApp(repository: MockLearningRepository(), auth: auth));
 }
 
