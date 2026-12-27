@@ -56,7 +56,13 @@ class AuthService {
   Future<void> refresh() {
     final existing = _refreshing;
     if (existing != null) return existing;
-    final operation = _serialize(() async {
+    final operation = _serialize(_rotate);
+    final tracked = operation.whenComplete(() => _refreshing = null);
+    _refreshing = tracked;
+    return tracked;
+  }
+
+  Future<void> _rotate() async {
       final token = api.tokens.refreshToken;
       if (token == null || token.isEmpty) {
         throw const ApiException('authentication_required');
@@ -70,10 +76,6 @@ class AuthService {
         api.tokens.clear();
         rethrow;
       }
-    });
-    final tracked = operation.whenComplete(() => _refreshing = null);
-    _refreshing = tracked;
-    return tracked;
   }
 
   Future<void> logout() => _serialize(() async {
@@ -88,8 +90,17 @@ class AuthService {
     }
   });
 
-  Future<UserProfile> profile() async =>
-      UserProfile.fromJson(await api.request('GET', ['users', 'me']));
+  /// Serialize the read and any rotation with login/logout so a retry
+  /// cannot cross into another user's session. Only retry safe reads.
+  Future<UserProfile> profile() => _serialize(() async {
+    try {
+      return UserProfile.fromJson(await api.request('GET', ['users', 'me']));
+    } on ApiException catch (error) {
+      if (error.status != 401 || api.tokens.refreshToken == null) rethrow;
+      await _rotate();
+      return UserProfile.fromJson(await api.request('GET', ['users', 'me']));
+    }
+  });
 
   Future<UserProfile> updateProfile({
     required String nickname,
