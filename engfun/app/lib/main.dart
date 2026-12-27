@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'data/repository.dart';
+import 'data/catalog_service.dart';
+import 'catalog_page.dart';
 import 'data/api_client.dart';
 import 'data/auth_service.dart';
 import 'data/token_store.dart';
@@ -161,7 +163,7 @@ class _ShellState extends State<Shell> {
           if (snapshot.data!.isEmpty) return const Text('暂无推荐');
           return Column(children: [
             if (widget.repository is RemoteLearningRepository)
-              ...snapshot.data!.map((c) => ListTile(title: Text(c.title), subtitle: Text('${c.level} · 服务器课程')))
+              ...snapshot.data!.map((c) => ListTile(title: Text(c.title), subtitle: Text('${c.level} · 服务器课程'), onTap: widget.auth == null || c.id == null ? null : () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => RemoteCoursePage(service: CatalogService(widget.auth!.api), id: c.id!)))))
             else section('今日推荐', '视频精听', snapshot.data!.toList()),
           ]);
         },
@@ -192,6 +194,7 @@ class _ShellState extends State<Shell> {
         ]),
       )),
       const SizedBox(height: 24),
+      if (widget.auth != null) OutlinedButton(onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => RemoteCatalogPage(service: CatalogService(widget.auth!.api)))), child: const Text('浏览服务器课程')),
       Text('探索课程', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
       const SizedBox(height: 4),
       const Text('六种学习方式，全面提升英语能力'),
