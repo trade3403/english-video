@@ -30,7 +30,7 @@ Future<void> main() async {
       auth.api.tokens.clear();
     }
   }
-  runApp(EngfunApp(repository: MockLearningRepository(), auth: auth));
+  runApp(EngfunApp(repository: api == null ? MockLearningRepository() : RemoteLearningRepository(api), auth: auth));
 }
 
 class EngfunApp extends StatelessWidget {
@@ -58,7 +58,7 @@ class Shell extends StatefulWidget {
 
 class _ShellState extends State<Shell> {
   int index = 0;
-  late final Future<List<Course>> courses = widget.repository.recommendations();
+  late Future<List<Course>> courses = widget.repository.recommendations();
   static const labels = ['首页', '学习', 'AI口语', '词汇', '我的'];
   static const features = ['视频精听', '每日时文', 'AI口语', '智能词汇', '语法课堂', '听力训练', '学习计划', '更多'];
   static const icons = [Icons.play_circle_outline, Icons.article_outlined, Icons.mic_none, Icons.menu_book, Icons.school_outlined, Icons.headphones, Icons.track_changes, Icons.grid_view_rounded];
@@ -78,7 +78,7 @@ class _ShellState extends State<Shell> {
       ]),
       for (final c in items) InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: () => openFeature(c.category),
+        onTap: c.id == null ? () => openFeature(c.category) : null,
         child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Row(children: [
           Container(width: 112, height: 82, decoration: BoxDecoration(
             gradient: LinearGradient(colors: c.category == '每日时文' ? [const Color(0xff123b62), const Color(0xff58a8c5)] : [const Color(0xff101d48), const Color(0xff586ba3)]),
@@ -88,9 +88,9 @@ class _ShellState extends State<Shell> {
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(c.title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: 5),
-            Text(c.translation),
+            if (c.translation.isNotEmpty) Text(c.translation),
             const SizedBox(height: 5),
-            Text('${c.level} · 示例资源', style: Theme.of(context).textTheme.bodySmall),
+            Text(c.id == null ? '${c.level} · 示例资源' : '${c.level} · 服务器课程', style: Theme.of(context).textTheme.bodySmall),
           ])),
         ])),
       ),
@@ -144,11 +144,25 @@ class _ShellState extends State<Shell> {
       FutureBuilder<List<Course>>(
         future: courses,
         builder: (context, snapshot) {
-          if (snapshot.hasError) return const Text('加载失败');
+          if (snapshot.hasError) {
+            final error = snapshot.error;
+            final signedOut = error is ApiException && error.code == 'authentication_required';
+            return TextButton(onPressed: () {
+              setState(() {
+                if (signedOut) {
+                  index = 4;
+                } else {
+                  courses = widget.repository.recommendations();
+                }
+              });
+            }, child: Text(signedOut ? '登录后查看推荐' : '加载失败，重试'));
+          }
           if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
           if (snapshot.data!.isEmpty) return const Text('暂无推荐');
           return Column(children: [
-            section('今日推荐', '视频精听', snapshot.data!.toList()),
+            if (widget.repository is RemoteLearningRepository)
+              ...snapshot.data!.map((c) => ListTile(title: Text(c.title), subtitle: Text('${c.level} · 服务器课程')))
+            else section('今日推荐', '视频精听', snapshot.data!.toList()),
           ]);
         },
       ),
@@ -230,7 +244,7 @@ class _ShellState extends State<Shell> {
   Widget build(BuildContext context) => Scaffold(
     appBar: index == 2 || index == 3 ? null : AppBar(title: index == 0 ? const Row(children: [Icon(Icons.language, color: Color(0xff2563c9)), SizedBox(width: 8), Flexible(child: Text('Engfun', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.bold)))]) : Text(labels[index]), actions: index == 0 ? [IconButton(tooltip: '搜索', onPressed: () => openFeature('搜索'), icon: const Icon(Icons.search)), IconButton(tooltip: '消息', onPressed: () => openFeature('消息'), icon: const Icon(Icons.notifications_none))] : null),
     body: index == 0 ? home() : index == 1 ? learningHub() : index == 2 ? const SpeakingPage() : index == 3 ? const SafeArea(child: VocabularyPage()) : widget.auth == null ? const ProfilePage() : AccountPage(auth: widget.auth!),
-    bottomNavigationBar: NavigationBar(selectedIndex: index, onDestinationSelected: (i) => setState(() => index = i), destinations: const [
+    bottomNavigationBar: NavigationBar(selectedIndex: index, onDestinationSelected: (i) => setState(() { index = i; if (i == 0 && widget.repository is RemoteLearningRepository) courses = widget.repository.recommendations(); }), destinations: const [
       NavigationDestination(icon: Icon(Icons.home_outlined), label: '首页'),
       NavigationDestination(icon: Icon(Icons.auto_stories_outlined), label: '学习'),
       NavigationDestination(icon: Icon(Icons.mic_none), label: 'AI口语'),
