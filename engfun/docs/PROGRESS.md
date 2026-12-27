@@ -176,3 +176,6 @@ Next: F02 home UI.
 
 
 2026-12-27: S08.4a accepted at CI level, source fe11514c823fc6caf13e61ed41d7f20e87f14ddc, CI 52124505235 (#93), job 161176805726. Analyze clean, 99 tests passed, APK built. Vocabulary service contract tests passed; UI, real server/device and visual acceptance pending. Next S08.4b.
+
+
+2026-12-28: S08.4b accepted at CI level, source 8273659ee8a17b422c02330702082e70898f7b18, CI 52141794885 (#95), job 161232232656. Analyze clean, 100 tests passed, APK built. Remote word detail and favorite toggle widget test passed. Real server/device and visual acceptance pending. Next S08.5a review service.
