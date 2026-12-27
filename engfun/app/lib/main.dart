@@ -9,6 +9,8 @@ import 'account_page.dart';
 import 'reading.dart';
 import 'video.dart';
 import 'vocabulary.dart';
+import 'remote_vocabulary.dart';
+import 'data/vocabulary_service.dart';
 import 'video_study.dart';
 import 'listening.dart';
 import 'speaking.dart';
@@ -65,8 +67,10 @@ class _ShellState extends State<Shell> {
   static const features = ['视频精听', '每日时文', 'AI口语', '智能词汇', '语法课堂', '听力训练', '学习计划', '更多'];
   static const icons = [Icons.play_circle_outline, Icons.article_outlined, Icons.mic_none, Icons.menu_book, Icons.school_outlined, Icons.headphones, Icons.track_changes, Icons.grid_view_rounded];
 
+  Widget vocabularyPage() => widget.auth == null ? const SafeArea(child: VocabularyPage()) : RemoteVocabularyPage(service: VocabularyService(widget.auth!.api));
+
   void openFeature(String name) => Navigator.of(context).push(MaterialPageRoute<void>(
-    builder: (_) => name == '每日时文' ? const ReadingPage() : name == '视频精听' ? const VideoPage() : name == '智能词汇' ? const Scaffold(body: SafeArea(child: VocabularyPage())) : name == '听力训练' ? const ListeningPage() : name == 'AI口语' ? const SpeakingPage() : name == '语法课堂' ? const GrammarPage() : name == '学习计划' ? const StudyPlanPage() : Scaffold(appBar: AppBar(title: Text(name)), body: const Center(child: Text('功能建设中 · 暂未接入服务'))),
+    builder: (_) => name == '每日时文' ? const ReadingPage() : name == '视频精听' ? const VideoPage() : name == '智能词汇' ? Scaffold(body: vocabularyPage()) : name == '听力训练' ? const ListeningPage() : name == 'AI口语' ? const SpeakingPage() : name == '语法课堂' ? const GrammarPage() : name == '学习计划' ? const StudyPlanPage() : Scaffold(appBar: AppBar(title: Text(name)), body: const Center(child: Text('功能建设中 · 暂未接入服务'))),
   ));
 
   static const featureColors = [Color(0xff7856df), Color(0xff2875dc), Color(0xff159e79), Color(0xffe99a26), Color(0xff2875dc), Color(0xff8960d9), Color(0xffdf6464), Color(0xff2875dc)];
@@ -256,7 +260,7 @@ class _ShellState extends State<Shell> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: index == 2 || index == 3 ? null : AppBar(title: index == 0 ? const Row(children: [Icon(Icons.language, color: Color(0xff2563c9)), SizedBox(width: 8), Flexible(child: Text('Engfun', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.bold)))]) : Text(labels[index]), actions: index == 0 ? [IconButton(tooltip: '搜索', onPressed: () => openFeature('搜索'), icon: const Icon(Icons.search)), IconButton(tooltip: '消息', onPressed: () => openFeature('消息'), icon: const Icon(Icons.notifications_none))] : null),
-    body: index == 0 ? home() : index == 1 ? learningHub() : index == 2 ? const SpeakingPage() : index == 3 ? const SafeArea(child: VocabularyPage()) : widget.auth == null ? const ProfilePage() : AccountPage(auth: widget.auth!),
+    body: index == 0 ? home() : index == 1 ? learningHub() : index == 2 ? const SpeakingPage() : index == 3 ? vocabularyPage() : widget.auth == null ? const ProfilePage() : AccountPage(auth: widget.auth!),
     bottomNavigationBar: NavigationBar(selectedIndex: index, onDestinationSelected: (i) => setState(() { index = i; if (i == 0 && widget.repository is RemoteLearningRepository) courses = widget.repository.recommendations(); }), destinations: const [
       NavigationDestination(icon: Icon(Icons.home_outlined), label: '首页'),
       NavigationDestination(icon: Icon(Icons.auto_stories_outlined), label: '学习'),
