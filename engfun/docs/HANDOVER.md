@@ -178,3 +178,5 @@ F03 accepted (50595285117); mock bilingual reading, translation toggle and vocab
 
 
 2026-12-28: S08.4b accepted at CI level, source 8273659ee8a17b422c02330702082e70898f7b18, CI 52141794885 (#95), job 161232232656. Analyze clean, 100 tests passed, APK built. Remote word detail and favorite toggle widget test passed. Real server/device and visual acceptance pending. Next S08.5a review service.
+
+2026-12-29: S08.5a CI accepted, source bab7614edb7b8a0db066b0e8bc620a7dfe30866f, run 52148715022 (#96), job 161254377375. Analyze clean, 102 tests passed, debug APK built and published. Due pagination, graded submissions with reusable request IDs and version validation. Live server, device and visual checks pending. Next: S08.5b review cards.
