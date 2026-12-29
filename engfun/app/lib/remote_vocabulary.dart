@@ -1,3 +1,5 @@
+import 'remote_review.dart';
+import 'data/review_service.dart';
 import 'package:flutter/material.dart';
 import 'data/vocabulary_service.dart';
 
@@ -58,6 +60,12 @@ class _RemoteVocabularyPageState extends State<RemoteVocabularyPage> {
     padding: const EdgeInsets.all(16), children: [
       Text('智能词汇', style: Theme.of(context).textTheme.headlineSmall),
       const Text('服务器词库'),
+      FilledButton.tonalIcon(
+        icon: const Icon(Icons.style_outlined), label: const Text('智能复习'),
+        onPressed: () => Navigator.push(context, MaterialPageRoute<void>(
+          builder: (_) => RemoteReviewPage(service: ReviewService(widget.service.api)),
+        )),
+      ),
       Wrap(spacing: 8, children: [
         ChoiceChip(label: const Text('全部词汇'), selected: !savedOnly,
           onSelected: busy ? null : (_) {
